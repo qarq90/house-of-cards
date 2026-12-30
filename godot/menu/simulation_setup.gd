@@ -13,6 +13,7 @@ func _ready() -> void:
 	for id in BOTS:
 		var tile: Button = $Bots.get_node(id.capitalize())
 		tile.get_node("Icon").texture = Seat.icon_for(id)
+		tile.get_node("Style").text = Bot.STYLES[id]
 		tile.button_pressed = id in _picked
 		tile.toggled.connect(_pick_bot.bind(id))
 	$LimitPicker.mode = "simulation"
@@ -38,7 +39,7 @@ func _pick_bot(on: bool, id: String) -> void:
 func _update() -> void:
 	for id in BOTS:
 		var tile: Button = $Bots.get_node(id.capitalize())
-		for part: Control in [tile.get_node("Icon"), tile.get_node("Name")]:
+		for part: Control in tile.get_children():
 			part.modulate.a = 1.0 if id in _picked else 0.35
 	var enough := _picked.size() >= 2
 	$Start.disabled = not enough

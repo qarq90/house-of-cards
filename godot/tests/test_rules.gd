@@ -29,9 +29,11 @@ func _replay(game: Dictionary) -> String:
 		return "different start"
 	for i in game.steps.size():
 		var step: Array = game.steps[i]
-		var bot := Bot.choose_action(state)
-		if bot.get("card_id", bot.get("reshuffle")) != step[1]:
-			return "step %d: the bot chose %s, expected %s" % [i, bot, step[1]]
+		for j in Bot.STYLES.size():
+			var id: String = Bot.STYLES.keys()[j]
+			var bot := Bot.choose_action(state, id)
+			if bot.get("card_id", bot.get("reshuffle")) != step[1][j]:
+				return "step %d: %s chose %s, expected %s" % [i, id, bot, step[1][j]]
 		var action := {"type": state.phase, "player": Rules.current_player(state).id}
 		action["card_id" if state.phase == "play" else "reshuffle"] = step[0]
 		var events := Rules.apply_action(state, action)

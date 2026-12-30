@@ -1,20 +1,37 @@
-// A bot that follows the decision tables in misc/bot_choices_*.md. It only uses
-// what a real player can see: its own hand, the sum and the cards on the table.
+// Four bots, each with its own style. They only use what a real player can see:
+// their own hand, the sum and the cards on the table.
+//
+// hedwig       follows the decision tables in misc/bot_choices_*.md
+// crookshanks  plays Hallows and other specials at once, and jumps to just
+//              below the limit so that the next player is likely to bust
+// dobby        plays numbers and saves special cards, and always reshuffles
+// trevor       plays the card held longest, and never reshuffles
+//
+// All of them hit the limit when they can, and avoid busting when they can.
+// scripts/balance.js measures how often each one wins.
 
 import { SPECIAL_PRIORITY } from "./cards.js";
 import { legalActions } from "./game.js";
 
-export function chooseAction(state) {
+export const BOTS = ["hedwig", "crookshanks", "dobby", "trevor"];
+
+export function chooseAction(state, bot = "hedwig") {
     const actions = legalActions(state);
     if (actions.length === 0) return null;
     const { hand } = state.players[state.current];
     if (state.phase === "reshuffle") {
-        // The tables don't cover this: swap a hand of plain numbers for a new one.
-        const reshuffle = hand.every((card) => card.type === "number");
+        const reshuffle = wantsReshuffle(hand, bot);
         return actions.find((action) => action.reshuffle === reshuffle);
     }
-    const card = chooseCard(hand, visibleTable(state));
+    const card = chooseCard(hand, visibleTable(state), bot);
     return actions.find((action) => action.cardId === card.id);
+}
+
+function wantsReshuffle(hand, bot) {
+    if (bot === "dobby") return true;
+    if (bot === "trevor") return false;
+    // The tables don't cover this: swap a hand of plain numbers for a new one.
+    return hand.every((card) => card.type === "number");
 }
 
 function visibleTable(state) {
@@ -24,7 +41,8 @@ function visibleTable(state) {
     return { sum, limit, multiplier, lastNumber, previous };
 }
 
-export function chooseCard(hand, table) {
+// The first card in the hand is the one held longest.
+export function chooseCard(hand, table, bot = "hedwig") {
     if (hand.length < 2) return hand[0];
     const [a, b] = hand;
     const sumA = sumAfter(a, table);
@@ -33,6 +51,7 @@ export function chooseCard(hand, table) {
     // Hallows beats any other special, but is kept while a number is safe.
     const hallows = hand.find((card) => card.name === "hallows");
     if (hallows) {
+        if (bot === "crookshanks") return hallows;
         const other = hallows === a ? b : a;
         const safe = sumAfter(other, table) <= table.limit;
         return other.type === "number" && safe ? other : hallows;
@@ -50,6 +69,36 @@ export function chooseCard(hand, table) {
     if (bustA) return b;
     if (bustB) return a;
 
+    if (bot === "crookshanks") return pounce(a, b, table);
+    if (bot === "dobby") return saveSpecials(a, b, table);
+    if (bot === "trevor") return takeItSlow(a, b, table);
+    return followTables(a, b, table);
+}
+
+// In all of these, both cards are safe to play.
+
+function pounce(a, b, table) {
+    // Within 8 of the limit, the next player is likely to bust.
+    const sumA = sumAfter(a, table);
+    const sumB = sumAfter(b, table);
+    if (Math.max(sumA, sumB) > table.limit - 9) return sumA >= sumB ? a : b;
+    if (a.type === b.type) return followTables(a, b, table);
+    return a.type === "special" ? a : b;
+}
+
+function saveSpecials(a, b, table) {
+    if (a.type === b.type) return followTables(a, b, table);
+    return a.type === "number" ? a : b;
+}
+
+function takeItSlow(a, b, table) {
+    // Except that a much higher number is worth the hurry.
+    const numbers = a.type === "number" && b.type === "number";
+    if (numbers && Math.abs(a.value - b.value) > 3) return followTables(a, b, table);
+    return a;
+}
+
+function followTables(a, b, table) {
     if (a.type === "number" && b.type === "number")
         return a.value >= b.value ? a : b;
     if (a.type === "special" && b.type === "special")
@@ -59,7 +108,6 @@ export function chooseCard(hand, table) {
         : chooseNumberOrSpecial(b, a, table);
 }
 
-// Both cards are safe to play here.
 function chooseNumberOrSpecial(number, special, table) {
     if (table.multiplier > 1) return number; // make use of the Echo
     if (special.name === "swap" || special.name === "echo") return special;

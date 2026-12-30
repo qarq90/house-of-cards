@@ -101,24 +101,24 @@ vertical_alignment = 1
 visible = false
 layout_mode = 0
 offset_left = 260.0
-offset_top = 432.0
+offset_top = 244.0
 offset_right = 1660.0
-offset_bottom = 482.0
+offset_bottom = 294.0
 theme_override_font_sizes/font_size = 32
 text = "Who do you want to play against?"
 horizontal_alignment = 1
 
-[node name="Modes" type="HBoxContainer" parent="."]
+[node name="Modes" type="VBoxContainer" parent="."]
 layout_mode = 0
-offset_left = 200.0
-offset_top = 530.0
-offset_right = 1720.0
-offset_bottom = 770.0
-theme_override_constants/separation = 30
+offset_left = 540.0
+offset_top = 460.0
+offset_right = 1380.0
+offset_bottom = 1000.0
+theme_override_constants/separation = 20
 
 [node name="PvP" type="Button" parent="Modes"]
 layout_mode = 2
-size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_styles/normal = SubResource("normal")
 theme_override_styles/hover = SubResource("hover")
 theme_override_styles/pressed = SubResource("hover")
@@ -126,32 +126,31 @@ theme_override_styles/focus = SubResource("hover")
 
 [node name="Title" type="Label" parent="Modes/PvP"]
 layout_mode = 1
-anchors_preset = 10
+anchors_preset = 15
 anchor_right = 1.0
-offset_top = 34.0
-offset_bottom = 154.0
+anchor_bottom = 1.0
+offset_left = 48.0
 theme_override_colors/font_color = Color(0.76, 0.149, 0.149, 1)
 theme_override_fonts/font = ExtResource("3")
 theme_override_font_sizes/font_size = 84
 text = "PvP"
-horizontal_alignment = 1
+horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Help" type="Label" parent="Modes/PvP"]
 layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -76.0
-offset_bottom = -30.0
+offset_right = -48.0
+vertical_alignment = 1
 theme_override_font_sizes/font_size = 23
 text = "Take turns on this computer"
-horizontal_alignment = 1
+horizontal_alignment = 2
 
 [node name="PvE" type="Button" parent="Modes"]
 layout_mode = 2
-size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_styles/normal = SubResource("normal")
 theme_override_styles/hover = SubResource("hover")
 theme_override_styles/pressed = SubResource("hover")
@@ -159,32 +158,31 @@ theme_override_styles/focus = SubResource("hover")
 
 [node name="Title" type="Label" parent="Modes/PvE"]
 layout_mode = 1
-anchors_preset = 10
+anchors_preset = 15
 anchor_right = 1.0
-offset_top = 34.0
-offset_bottom = 154.0
+anchor_bottom = 1.0
+offset_left = 48.0
 theme_override_colors/font_color = Color(0.027, 0.584, 0.784, 1)
 theme_override_fonts/font = ExtResource("3")
 theme_override_font_sizes/font_size = 84
 text = "PvE"
-horizontal_alignment = 1
+horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Help" type="Label" parent="Modes/PvE"]
 layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -76.0
-offset_bottom = -30.0
+offset_right = -48.0
+vertical_alignment = 1
 theme_override_font_sizes/font_size = 23
 text = "Play against the bots"
-horizontal_alignment = 1
+horizontal_alignment = 2
 
 [node name="HowTo" type="Button" parent="Modes"]
 layout_mode = 2
-size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_styles/normal = SubResource("normal")
 theme_override_styles/hover = SubResource("hover")
 theme_override_styles/pressed = SubResource("hover")
@@ -192,32 +190,31 @@ theme_override_styles/focus = SubResource("hover")
 
 [node name="Title" type="Label" parent="Modes/HowTo"]
 layout_mode = 1
-anchors_preset = 10
+anchors_preset = 15
 anchor_right = 1.0
-offset_top = 34.0
-offset_bottom = 154.0
+anchor_bottom = 1.0
+offset_left = 48.0
 theme_override_colors/font_color = Color(0.133, 0.627, 0.282, 1)
 theme_override_fonts/font = ExtResource("3")
 theme_override_font_sizes/font_size = 84
 text = "How to"
-horizontal_alignment = 1
+horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Help" type="Label" parent="Modes/HowTo"]
 layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -76.0
-offset_bottom = -30.0
+offset_right = -48.0
+vertical_alignment = 1
 theme_override_font_sizes/font_size = 23
 text = "Learn the rules"
-horizontal_alignment = 1
+horizontal_alignment = 2
 
 [node name="Simulation" type="Button" parent="Modes"]
 layout_mode = 2
-size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_styles/normal = SubResource("normal")
 theme_override_styles/hover = SubResource("hover")
 theme_override_styles/pressed = SubResource("hover")
@@ -225,41 +222,40 @@ theme_override_styles/focus = SubResource("hover")
 
 [node name="Title" type="Label" parent="Modes/Simulation"]
 layout_mode = 1
-anchors_preset = 10
+anchors_preset = 15
 anchor_right = 1.0
-offset_top = 34.0
-offset_bottom = 154.0
+anchor_bottom = 1.0
+offset_left = 48.0
 theme_override_colors/font_color = Color(0.816, 0.651, 0.157, 1)
 theme_override_fonts/font = ExtResource("3")
 theme_override_font_sizes/font_size = 84
 text = "Simulation"
-horizontal_alignment = 1
+horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="Help" type="Label" parent="Modes/Simulation"]
 layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -76.0
-offset_bottom = -30.0
+offset_right = -48.0
+vertical_alignment = 1
 theme_override_font_sizes/font_size = 23
 text = "Watch the bots play"
-horizontal_alignment = 1
+horizontal_alignment = 2
 
-[node name="Choices" type="HBoxContainer" parent="."]
+[node name="Choices" type="VBoxContainer" parent="."]
 visible = false
 layout_mode = 0
-offset_left = 300.0
-offset_top = 500.0
-offset_right = 1620.0
-offset_bottom = 724.0
-theme_override_constants/separation = 30
+offset_left = 540.0
+offset_top = 320.0
+offset_right = 1380.0
+offset_bottom = 720.0
+theme_override_constants/separation = 20
 
 [node name="One" type="Button" parent="Choices"]
 layout_mode = 2
-size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_styles/normal = SubResource("normal")
 theme_override_styles/hover = SubResource("hover")
 theme_override_styles/pressed = SubResource("hover")
@@ -267,42 +263,40 @@ theme_override_styles/focus = SubResource("hover")
 
 [node name="Icons" type="HBoxContainer" parent="Choices/One"]
 layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 22.0
-offset_bottom = 122.0
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_right = 350.0
 mouse_filter = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 12
 alignment = 1
 
 [node name="Names" type="Label" parent="Choices/One"]
 layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -94.0
-offset_bottom = -54.0
-theme_override_font_sizes/font_size = 27
-text = "Hedwig"
-horizontal_alignment = 1
+offset_left = 390.0
+offset_top = 18.0
+offset_bottom = -58.0
+theme_override_font_sizes/font_size = 30
+vertical_alignment = 1
 
 [node name="Limit" type="Label" parent="Choices/One"]
 modulate = Color(1, 1, 1, 0.7)
 layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -52.0
-offset_bottom = -16.0
+offset_left = 390.0
+offset_top = 64.0
+offset_bottom = -20.0
 theme_override_font_sizes/font_size = 22
-text = ""
-horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Two" type="Button" parent="Choices"]
 layout_mode = 2
-size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_styles/normal = SubResource("normal")
 theme_override_styles/hover = SubResource("hover")
 theme_override_styles/pressed = SubResource("hover")
@@ -310,42 +304,40 @@ theme_override_styles/focus = SubResource("hover")
 
 [node name="Icons" type="HBoxContainer" parent="Choices/Two"]
 layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 22.0
-offset_bottom = 122.0
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_right = 350.0
 mouse_filter = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 12
 alignment = 1
 
 [node name="Names" type="Label" parent="Choices/Two"]
 layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -94.0
-offset_bottom = -54.0
-theme_override_font_sizes/font_size = 27
-text = "Hedwig and Crookshanks"
-horizontal_alignment = 1
+offset_left = 390.0
+offset_top = 18.0
+offset_bottom = -58.0
+theme_override_font_sizes/font_size = 30
+vertical_alignment = 1
 
 [node name="Limit" type="Label" parent="Choices/Two"]
 modulate = Color(1, 1, 1, 0.7)
 layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -52.0
-offset_bottom = -16.0
+offset_left = 390.0
+offset_top = 64.0
+offset_bottom = -20.0
 theme_override_font_sizes/font_size = 22
-text = ""
-horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="Three" type="Button" parent="Choices"]
 layout_mode = 2
-size_flags_horizontal = 3
+size_flags_vertical = 3
 theme_override_styles/normal = SubResource("normal")
 theme_override_styles/hover = SubResource("hover")
 theme_override_styles/pressed = SubResource("hover")
@@ -353,38 +345,36 @@ theme_override_styles/focus = SubResource("hover")
 
 [node name="Icons" type="HBoxContainer" parent="Choices/Three"]
 layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 22.0
-offset_bottom = 122.0
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 40.0
+offset_right = 350.0
 mouse_filter = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 12
 alignment = 1
 
 [node name="Names" type="Label" parent="Choices/Three"]
 layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -94.0
-offset_bottom = -54.0
-theme_override_font_sizes/font_size = 27
-text = "All three"
-horizontal_alignment = 1
+offset_left = 390.0
+offset_top = 18.0
+offset_bottom = -58.0
+theme_override_font_sizes/font_size = 30
+vertical_alignment = 1
 
 [node name="Limit" type="Label" parent="Choices/Three"]
 modulate = Color(1, 1, 1, 0.7)
 layout_mode = 1
-anchors_preset = 12
-anchor_top = 1.0
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -52.0
-offset_bottom = -16.0
+offset_left = 390.0
+offset_top = 64.0
+offset_bottom = -20.0
 theme_override_font_sizes/font_size = 22
-text = ""
-horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="SoundButton" type="Button" parent="."]
 layout_mode = 0

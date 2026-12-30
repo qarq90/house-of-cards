@@ -50,6 +50,7 @@ func _ready() -> void:
 		Sounds.play("click")
 		Match.custom_names = names
 		_start(players, $LimitPicker.limit_for(players.size())))
+	$NamesSetup.cancelled.connect(_go_back)
 	$LimitPicker.changed.connect(_show_limits)
 	$SimulationSetup.chosen.connect(func(bots: Array, limit: int) -> void:
 		Sounds.play("click")
@@ -69,6 +70,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _open(page: String) -> void:
 	_page = page
 	$Modes.hide()
+	_shrink_title(true)
 	$Back.show()
 	$Back.position.x = 660 if page == "simulation" else 870
 	if page == "simulation":
@@ -103,8 +105,16 @@ func _go_back() -> void:
 			$Prompt, $Choices, $LimitPicker, $SimulationSetup, $Back]:
 		node.hide()
 	$Modes.show()
+	_shrink_title(false)
 	$Modes.get_node({"pvp": "PvP", "pve": "PvE", "simulation": "Simulation"}[_page]).grab_focus()
 	_page = ""
+
+
+## The other pages need the room.
+func _shrink_title(small: bool) -> void:
+	$Title.add_theme_font_size_override("font_size", 130 if small else 200)
+	$Title.position.y = 40.0 if small else 200.0
+	$Title.size.y = 190.0 if small else 220.0
 
 
 func _show_limits() -> void:
@@ -122,7 +132,7 @@ func _show_icons(row: HBoxContainer, players: Array) -> void:
 		icon.texture = Seat.icon_for(shown[i])
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.custom_minimum_size = Vector2(100, 100) if shown.size() < 4 else Vector2(80, 100)
+		icon.custom_minimum_size = Vector2(68, 68)
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.add_child(icon)
 

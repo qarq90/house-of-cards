@@ -1,8 +1,8 @@
 // Records games for checking ports of these rules. Every step stores a
-// fingerprint of the whole state and its events, and the move the bot picks.
+// fingerprint of the whole state and its events, and the move each bot picks.
 // node scripts/record-games.js > ../godot/tests/recorded_games.json
 import { createHash } from "node:crypto";
-import { applyAction, chooseAction, createGame, legalActions } from "../src/index.js";
+import { applyAction, BOTS, chooseAction, createGame, legalActions } from "../src/index.js";
 
 const MAX_STEPS = 300;
 const SETUPS = [
@@ -57,12 +57,13 @@ for (let game = 0; game < 60; game++) {
     while (state.phase !== "over" && record.steps.length < MAX_STEPS) {
         const actions = legalActions(state);
         pick = (Math.imul(pick, 1103515245) + 12345) >>> 0;
-        const bot = chooseAction(state);
+        const picks = BOTS.map((bot) => chooseAction(state, bot));
+        const bot = picks[record.steps.length % BOTS.length];
         // Mix bot moves and random ones to reach unusual positions.
         const action = pick >>> 31 ? bot : actions[(pick >>> 16) % actions.length];
         const result = applyAction(state, action);
         state = result.state;
-        record.steps.push([value(action), value(bot), fingerprint(state, result.events)]);
+        record.steps.push([value(action), picks.map(value), fingerprint(state, result.events)]);
     }
     games.push(record);
 }

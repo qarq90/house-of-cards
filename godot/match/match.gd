@@ -154,10 +154,10 @@ func _play_match() -> void:
 			action = await _ask_player()
 		else:
 			await _wait(0.7 if players.size() == 2 else 0.45)
-			action = Bot.choose_action(state)
+			action = Bot.choose_action(state, player)
 		await _show_events(Rules.apply_action(state, action))
 	while state.phase != "over":
-		Rules.apply_action(state, Bot.choose_action(state))
+		Rules.apply_action(state, Bot.choose_action(state, Rules.current_player(state).id))
 	_show_end()
 
 
@@ -329,9 +329,11 @@ func _card_title(card: Dictionary) -> String:
 func _card_help(card: Dictionary) -> String:
 	var after := Rules.sum_after(card, state)
 	var last: int = maxi(state.last_number, 0)
+	var others := players.filter(func(id: String) -> bool:
+		return id != _viewer and id not in state.rankings)
 	var limit_hit := "The others draw 2 each."
-	if players.size() == 2:
-		limit_hit = "%s draws 2." % name_of(players[1 - players.find(_viewer)])
+	if others.size() == 1:
+		limit_hit = "%s draws 2." % name_of(others[0])
 	var text := ""
 	match card.name:
 		"hallows":
@@ -339,6 +341,11 @@ func _card_help(card: Dictionary) -> String:
 		"echo":
 			return "Doubles the next number played."
 		"swap":
+			match Rules.current_player(state).deck.size():
+				0:
+					return "Your deck is empty, so nothing happens."
+				1:
+					return "Draws the last card of your deck. You keep your other card."
 			return "Your other card goes under your deck and you draw two new ones."
 		"shield":
 			if state.multiplier > 1:

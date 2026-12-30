@@ -21,60 +21,43 @@ color = Color(0.149, 0.149, 0.149, 1)
 [node name="Title" type="Label" parent="."]
 layout_mode = 0
 offset_left = 260.0
-offset_top = 20.0
+offset_top = 10.0
 offset_right = 1660.0
-offset_bottom = 150.0
+offset_bottom = 130.0
 theme_override_fonts/font = ExtResource("3")
-theme_override_font_sizes/font_size = 120
+theme_override_font_sizes/font_size = 110
 text = "How to Play"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Basics" type="HBoxContainer" parent="."]
+[node name="Scroll" type="ScrollContainer" parent="."]
 layout_mode = 0
-offset_left = 90.0
-offset_top = 170.0
-offset_right = 1830.0
-offset_bottom = 470.0
-theme_override_constants/separation = 48
+offset_top = 140.0
+offset_right = 1900.0
+offset_bottom = 972.0
+horizontal_scroll_mode = 0
 
-[node name="SpecialsTitle" type="Label" parent="."]
-layout_mode = 0
-offset_left = 90.0
-offset_top = 490.0
-offset_right = 1830.0
-offset_bottom = 530.0
-theme_override_font_sizes/font_size = 26
-text = "Special cards count as 0. Strongest first:"
+[node name="Center" type="MarginContainer" parent="Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 260
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 232
+theme_override_constants/margin_bottom = 60
 
-[node name="Specials" type="HBoxContainer" parent="."]
-layout_mode = 0
-offset_left = 90.0
-offset_top = 548.0
-offset_right = 1830.0
-offset_bottom = 970.0
-theme_override_constants/separation = 48
+[node name="Page" type="VBoxContainer" parent="Scroll/Center"]
+layout_mode = 2
+theme_override_constants/separation = 26
 
-[node name="Controls" type="Label" parent="."]
+[node name="Hint" type="Label" parent="."]
 modulate = Color(1, 1, 1, 0.7)
 layout_mode = 0
-offset_left = 90.0
+offset_left = 260.0
 offset_top = 1006.0
-offset_right = 820.0
+offset_right = 840.0
 offset_bottom = 1046.0
 theme_override_font_sizes/font_size = 22
-text = "Click a card, drag it onto the ring, or press 1 or 2."
-
-[node name="Shortcuts" type="Label" parent="."]
-modulate = Color(1, 1, 1, 0.7)
-layout_mode = 0
-offset_left = 1100.0
-offset_top = 1006.0
-offset_right = 1830.0
-offset_bottom = 1046.0
-theme_override_font_sizes/font_size = 22
-text = "Esc pauses. M turns the sound on or off."
-horizontal_alignment = 2
+text = "Scroll or use the arrow keys"
 
 [node name="Back" type="Button" parent="."]
 layout_mode = 0

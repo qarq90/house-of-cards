@@ -161,6 +161,14 @@ func _type_names(page: NamesSetup) -> void:
 	if Sounds.is_muted() != muted:
 		_fail("typing an M turned the sound off")
 	await _shot("names")
+	await _key(KEY_ESCAPE)
+	if page.visible or not current_scene.get_node("Choices").visible:
+		_fail("Esc did not go back from the names")
+	await _click(_center(current_scene.get_node("Choices").get_child(_players - 2)))
+	await process_frame
+	fields = page._fields
+	for i in 2:
+		fields[i].text = ["Mimi", "WWWWWWWWWWWW"][i]
 	await _click(_center(page.get_node("Start")))
 	var expected := ["Mimi", "WWWWWWWWWWWW", "Player 3", "Player 4"]
 	for i in _players:
@@ -232,18 +240,42 @@ func _check_rules_page() -> void:
 	await _click(_center(current_scene.get_node("Modes/HowTo")))
 	if not page.visible:
 		_fail("How to play did not open")
+	await process_frame
+	var scroll: ScrollContainer = page.get_node("Scroll")
+	var end: int = int(scroll.get_v_scroll_bar().max_value - scroll.size.y)
+	for picture: Control in page.get_node("Scroll/Center/Page").get_children():
+		if picture.size.x > 1400:
+			_fail("a picture on the rules page is %d wide" % picture.size.x)
+	if end < 5000:
+		_fail("the rules page is only %d long" % end)
 	await _shot("rules")
-	_check_fits(page)
+	while scroll.scroll_vertical < end:
+		var before := scroll.scroll_vertical
+		await _key(KEY_PAGEDOWN)
+		await _shot("rules")
+		if scroll.scroll_vertical == before:
+			_fail("Page Down does not scroll the rules")
+			break
+	await _key(KEY_HOME)
+	var wheel := InputEventMouseButton.new()
+	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
+	wheel.pressed = true
+	wheel.position = Vector2(960, 700) # over a picture
+	wheel.global_position = wheel.position
+	root.push_input(wheel, true)
+	wheel = wheel.duplicate()
+	wheel.pressed = false
+	root.push_input(wheel, true)
+	await process_frame
+	if scroll.scroll_vertical == 0:
+		_fail("the mouse wheel does not scroll the rules")
+	await _key(KEY_HOME)
+	if scroll.scroll_vertical != 0:
+		_fail("Home does not go back to the top of the rules")
 	await _click(_center(page.get_node("Back")))
 	if page.visible:
 		_fail("Back did not close the rules")
-
-
-func _check_fits(page: Control) -> void:
-	for row: Array in [["Basics", "SpecialsTitle"], ["Specials", "Back"]]:
-		var bottom: float = page.get_node(row[0]).get_global_rect().end.y
-		if bottom > page.get_node(row[1]).get_global_rect().position.y:
-			_fail("%s runs into %s" % row)
+		quit(1) # it covers everything else
 
 
 ## Pauses while cards are being dealt, then restarts, then during your turn
@@ -339,6 +371,7 @@ func _check_mute() -> void:
 
 func _make_move(game: Node, move: int) -> void:
 	var id: String = Bot.choose_action(game.state).card_id
+	_check_hints(game)
 	var index: int = game._hands[game._viewer].find_custom(
 		func(view: CardView) -> bool: return view.card.id == id)
 	await create_timer(0.5).timeout # let the hand settle
@@ -376,6 +409,18 @@ func _make_move(game: Node, move: int) -> void:
 	for i in 5:
 		await create_timer(0.35).timeout
 		await _shot("play")
+
+
+## The hints have to match who is still playing and what is in your deck.
+func _check_hints(game: Node) -> void:
+	var others: int = game.state.players.filter(func(player: Dictionary) -> bool:
+		return player.id != game._viewer and not Rules.is_finished(player)).size()
+	var hallows: String = game._card_help(RulePictures.card_by_id("gryffindor_hallows"))
+	if ("The others" in hallows) != (others > 1):
+		_fail("with %d others playing, Hallows says: %s" % [others, hallows])
+	var swap: String = game._card_help(RulePictures.card_by_id("gryffindor_swap"))
+	if ("two new" in swap) != (Rules.current_player(game.state).deck.size() > 1):
+		_fail("the Swap hint is wrong: " + swap)
 
 
 func _check(game: Node) -> void:

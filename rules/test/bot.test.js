@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
     applyAction,
+    BOTS,
     chooseAction,
     chooseCard,
     createDeck,
@@ -84,14 +85,61 @@ for (const [a, b, expected, change] of cases)
         assert.equal(chooseCard([card(b), card(a)], table).name, expected);
     });
 
-test("the bot ignores hidden cards", () => {
+// [bot, held longest, drawn last, expected choice, table]
+const styles = [
+    ["crookshanks", "8", "hallows", "hallows", {}],
+    ["crookshanks", "8", "mirror", "mirror", {}],
+    ["crookshanks", "8", "swap", "8", { sum: 12 }], // 20 is close to the limit
+    ["crookshanks", "3", "8", "8", {}],
+    ["dobby", "3", "swap", "3", {}],
+    ["dobby", "echo", "3", "3", {}],
+    ["dobby", "hallows", "3", "3", {}],
+    ["dobby", "3", "8", "8", {}],
+    ["trevor", "3", "6", "3", {}],
+    ["trevor", "3", "8", "8", {}],
+    ["trevor", "3", "swap", "3", {}],
+    ["trevor", "swap", "3", "swap", {}],
+];
+for (const [bot, a, b, expected, change] of styles)
+    test(`${bot}: ${a}, then ${b} -> ${expected} ${JSON.stringify(change)}`, () => {
+        const table = { ...base, ...change, previous: card("5") };
+        assert.equal(chooseCard([card(a), card(b)], table, bot).name, expected);
+    });
+
+test("every bot hits the limit and never busts when it can avoid it", () => {
+    for (const bot of BOTS)
+        for (const [a, b, expected, sum] of [
+            ["3", "8", "3", 18], ["3", "8", "8", 13], ["3", "8", "3", 15],
+            ["swap", "8", "swap", 15], ["8", "echo", "8", 13],
+        ]) {
+            const table = { ...base, sum, previous: card("5") };
+            assert.equal(chooseCard([card(a), card(b)], table, bot).name, expected);
+            assert.equal(chooseCard([card(b), card(a)], table, bot).name, expected);
+        }
+});
+
+test("only some bots reshuffle", () => {
+    const state = {
+        ...createGame({ players: ["a", "b"], firstPlayer: "a", seed: 3 }),
+        phase: "reshuffle",
+    };
+    const choices = (hand) => {
+        state.players[0].hand = hand.map(card);
+        return BOTS.map((bot) => chooseAction(state, bot).reshuffle);
+    };
+    assert.deepEqual(choices(["3", "8"]), [true, true, true, false]);
+    assert.deepEqual(choices(["3", "swap"]), [false, false, true, false]);
+});
+
+test("the bots ignore hidden cards", () => {
     const state = createGame({ players: ["a", "b"], firstPlayer: "a", seed: 3 });
-    const choice = chooseAction(state);
+    const choose = () => BOTS.map((bot) => chooseAction(state, bot));
+    const choice = choose();
     state.players[1].hand.reverse();
     state.players[1].deck.reverse();
     state.players[0].deck.reverse();
     state.leftover.reverse();
-    assert.deepEqual(chooseAction(state), choice);
+    assert.deepEqual(choose(), choice);
 });
 
 test("bots play full games to the end", () => {
@@ -102,7 +150,7 @@ test("bots play full games to the end", () => {
                 seed,
             });
             for (let i = 0; i < 20000 && state.phase !== "over"; i++)
-                state = applyAction(state, chooseAction(state)).state;
+                state = applyAction(state, chooseAction(state, BOTS[state.current])).state;
             assert.equal(state.phase, "over", `${count} players, seed ${seed}`);
         }
 });

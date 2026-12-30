@@ -4,6 +4,7 @@ extends Control
 ## settings file, so the same group doesn't have to type them again.
 
 signal chosen(players: Array, names: Dictionary)
+signal cancelled
 
 const MAX_LENGTH := 12
 
@@ -13,6 +14,13 @@ var _fields: Array[LineEdit] = []
 
 func _ready() -> void:
 	$Start.pressed.connect(_finish)
+
+
+## Before the text field gets it: that would only stop the typing.
+func _input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		cancelled.emit()
 
 
 func open(players: Array, limit_text: String) -> void:

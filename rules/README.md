@@ -63,11 +63,25 @@ The written rules don't cover these, so they are open to change:
 - In the web game Hallows passes the start to the next player and gives no
   reshuffle.
 
-## Bot
+## Bots
 
-`chooseAction(state)` plays a turn following `misc/bot_choices_*.md`. It only
-looks at its own hand, the sum and the cards on the table. Where the tables are
-silent it uses the priority order above, with these additions:
+`chooseAction(state, bot)` plays a turn for one of four bots. They only look at
+their own hand, the sum and the cards on the table. All of them hit the limit
+when they can, and don't bust when they can avoid it. Otherwise:
+
+| Bot | Style | Wins with all four playing |
+| --- | --- | --- |
+| `hedwig` | Follows `misc/bot_choices_*.md`. The default. | 25.2% |
+| `crookshanks` | Plays Hallows and other specials at once, and jumps to within 8 of the limit when it can. | 27.0% |
+| `dobby` | Plays numbers and saves specials. Always reshuffles. | 25.0% |
+| `trevor` | Plays the card held longest, unless two numbers differ by more than 3: then the higher. Never reshuffles. | 22.8% |
+
+The wins are from 2,400 games. Head to head, the biggest gap is Crookshanks
+beating Trevor 55% of the time. Measure it again with
+`node scripts/balance.js [games]`.
+
+Where Hedwig's tables are silent, it uses the priority order above, with these
+additions:
 
 - It never plays a Mirror that busts when the other card is safe. If both cards
   bust, it takes the smaller penalty.
@@ -76,7 +90,7 @@ silent it uses the priority order above, with these additions:
 
 Measure game length with
 `node scripts/measure.js <players> <limit> <cards each> [games] [random seats]`.
-Median turns over 300 bot games, 10 cards each:
+Median turns over 300 games between Hedwigs, 10 cards each:
 
 | Players | Limit | Until someone wins | Until one player is left |
 | --- | --- | --- | --- |
