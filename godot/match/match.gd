@@ -34,6 +34,7 @@ const SPEEDS := [["Slow", 0.6], ["Normal", 1.0], ["Fast", 2.5]]
 ## and "simulation" is bots only.
 static var mode := "pve"
 static var players: Array = ["you", "hedwig"]
+static var custom_names := {} ## what people typed, by player id
 static var limit := 0 ## 0 for the usual limit for this many players
 static var _speed := 1
 
@@ -59,6 +60,10 @@ var _press_position: Vector2
 @onready var _ring: LimitRing = $Table/Ring
 @onready var _leftover: DeckPile = $Table/Leftover
 @onready var _banner: Banner = $HUD/Banner
+
+
+static func name_of(id: String) -> String:
+	return custom_names.get(id, NAMES[id])
 
 
 static func ordinal(place: int) -> String:
@@ -107,7 +112,7 @@ func _seat_players(first: String) -> void:
 	for i in players.size():
 		var id: String = players[(players.find(first) + i) % players.size()]
 		var seat: Seat = get_node("Table/Seats/" + SEATS[players.size()][i])
-		seat.setup(id, NAMES[id])
+		seat.setup(id, name_of(id))
 		seat.show()
 		_seats[id] = seat
 
@@ -209,7 +214,7 @@ func _hand_over(player: String) -> void:
 		if id in state.rankings:
 			_seats[id].show_place(state.rankings.find(id) + 1)
 	Sounds.play("turn")
-	$HUD/HandOver/Box/Title.text = "%s, it's your turn" % NAMES[player]
+	$HUD/HandOver/Box/Title.text = "%s, it's your turn" % name_of(player)
 	$HUD/HandOver.show()
 	$HUD/HandOver/Box/Show.grab_focus()
 	await $HUD/HandOver/Box/Show.pressed
@@ -326,7 +331,7 @@ func _card_help(card: Dictionary) -> String:
 	var last: int = maxi(state.last_number, 0)
 	var limit_hit := "The others draw 2 each."
 	if players.size() == 2:
-		limit_hit = "%s draws 2." % NAMES[players[1 - players.find(_viewer)]]
+		limit_hit = "%s draws 2." % name_of(players[1 - players.find(_viewer)])
 	var text := ""
 	match card.name:
 		"hallows":
@@ -500,7 +505,7 @@ func _show_bust(event: Dictionary) -> void:
 	_ring.bust = true
 	Sounds.play("bust")
 	_shake()
-	await _banner.announce("Bust!", "%s went over %d" % [NAMES[event.player], state.limit], Palette.BUST)
+	await _banner.announce("Bust!", "%s went over %d" % [name_of(event.player), state.limit], Palette.BUST)
 
 
 func _show_limit_hit(event: Dictionary) -> void:
@@ -510,7 +515,7 @@ func _show_limit_hit(event: Dictionary) -> void:
 		return player.id != event.player and not Rules.is_finished(player))
 	var detail := "Everyone else draws 2 cards"
 	if others.size() == 1:
-		detail = "You draw 2 cards" if others[0].id == "you" else "%s draws 2 cards" % NAMES[others[0].id]
+		detail = "You draw 2 cards" if others[0].id == "you" else "%s draws 2 cards" % name_of(others[0].id)
 	await _banner.announce("%d!" % state.limit, detail, Palette.HOUSES[_last_house])
 
 
@@ -523,7 +528,7 @@ func _show_finished(event: Dictionary) -> void:
 	var is_you: bool = event.player == "you"
 	await _banner.announce(
 		ordinal(event.place) + " place!",
-		"%s out of cards" % ("You are" if is_you else NAMES[event.player] + " is"),
+		"%s out of cards" % ("You are" if is_you else name_of(event.player) + " is"),
 		Palette.LIGHT)
 	if is_you:
 		$HUD/Skip.show()
@@ -605,9 +610,10 @@ func _show_end() -> void:
 	$HUD/PauseMenu.enabled = false
 	var your_place: int = state.rankings.find("you") + 1
 	$HUD/End/Box/Title.text = (
-		NAMES[state.rankings[0]] + " Wins" if mode != "pve" or (your_place != 1 and players.size() == 2)
+		name_of(state.rankings[0]) + " Wins" if mode != "pve" or (your_place != 1 and players.size() == 2)
 		else "You Win!" if your_place == 1
 		else "You Came " + ordinal(your_place))
+	_fit($HUD/End/Box/Title, 688)
 	Sounds.play(
 		"win" if your_place == 1 or mode != "pve"
 		else "lose" if your_place == state.rankings.size()
@@ -631,13 +637,16 @@ func _add_place(place: int, id: String) -> void:
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.custom_minimum_size = Vector2(56, 56)
 	var name_label := Label.new()
-	name_label.text = NAMES[id]
+	name_label.text = name_of(id)
 	var left_label := Label.new()
 	left_label.text = "" if left == 0 else "%d card%s left" % [left, "" if left == 1 else "s"]
 	left_label.modulate.a = 0.7
 	for control: Control in [place_label, icon, name_label, left_label]:
 		control.modulate = Color(control.modulate, 1.0 if id == "you" or mode != "pve" else 0.75)
 		$HUD/End/Box/Places.add_child(control)
+	# Measured once it is on screen, with its real font.
+	name_label.custom_minimum_size.x = minf(name_label.get_minimum_size().x, 300)
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 
 
 # --- Helpers -----------------------------------------------------------------
@@ -697,6 +706,16 @@ func _update_to_go() -> void:
 	var to_go: int = state.limit - _sum
 	$HUD/ToGo.text = (
 		"%d to go" % to_go if to_go > 0 else "Limit!" if to_go == 0 else "%d over" % -to_go)
+
+
+## Makes the text smaller until it is no wider than this.
+func _fit(label: Label, width: float) -> void:
+	var font := label.get_theme_font("font")
+	var size := label.get_theme_font_size("font_size")
+	while size > 20 and font.get_string_size(
+			label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x > width:
+		size -= 4
+	label.add_theme_font_size_override("font_size", size)
 
 
 func _pop(control: Control) -> void:

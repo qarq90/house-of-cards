@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://sound/sound_button.gd" id="sound"]
 [ext_resource type="PackedScene" path="res://how_to_play/how_to_play.tscn" id="how_to_play"]
 [ext_resource type="Script" path="res://menu/menu.gd" id="1"]
+[ext_resource type="PackedScene" path="res://menu/names_setup.tscn" id="names"]
 [ext_resource type="PackedScene" path="res://menu/limit_picker.tscn" id="picker"]
 [ext_resource type="PackedScene" path="res://menu/simulation_setup.tscn" id="setup"]
 [ext_resource type="Theme" path="res://match/theme.tres" id="2"]
@@ -413,6 +414,10 @@ offset_right = 1620.0
 offset_bottom = 832.0
 
 [node name="SimulationSetup" parent="." instance=ExtResource("setup")]
+visible = false
+layout_mode = 0
+
+[node name="NamesSetup" parent="." instance=ExtResource("names")]
 visible = false
 layout_mode = 0
 

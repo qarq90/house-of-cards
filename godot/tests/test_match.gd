@@ -132,12 +132,51 @@ func _start_match() -> void:
 		if choice.get_node("Limit").text != "Limit %d" % limit:
 			_fail("the choice says %s, not %d" % [choice.get_node("Limit").text, limit])
 		await _click(_center(choice))
+		if _mode == "pvp":
+			await _type_names(current_scene.get_node("NamesSetup"))
 		await process_frame
 		await process_frame
 		if current_scene.state.limit != limit:
 			_fail("asked for limit %d, got %d" % [limit, current_scene.state.limit])
 	await process_frame
 	await process_frame
+
+
+## Player 1 is Mimi, 2 has the widest name possible, and the rest leave it empty.
+func _type_names(page: NamesSetup) -> void:
+	await process_frame
+	var muted := Sounds.is_muted()
+	var fields: Array = page._fields
+	if fields.size() != _players:
+		_fail("asked for %d names" % fields.size())
+	for i in 2:
+		await _click(_center(fields[i]))
+		fields[i].clear()
+		await _type("Mimi")
+	if not page.get_node("Start").disabled:
+		_fail("two players can have the same name")
+	await _type("MMMMMMMMMMMM")
+	fields[1].clear()
+	await _type("WWWWWWWWWWWWWWWW")
+	if Sounds.is_muted() != muted:
+		_fail("typing an M turned the sound off")
+	await _shot("names")
+	await _click(_center(page.get_node("Start")))
+	var expected := ["Mimi", "WWWWWWWWWWWW", "Player 3", "Player 4"]
+	for i in _players:
+		if Match.name_of(Match.players[i]) != expected[i]:
+			_fail("player %d is called %s" % [i + 1, Match.name_of(Match.players[i])])
+
+
+func _type(text: String) -> void:
+	for letter in text:
+		for pressed: bool in [true, false]:
+			var event := InputEventKey.new()
+			event.keycode = OS.find_keycode_from_string(letter.to_upper())
+			event.unicode = letter.unicode_at(0)
+			event.pressed = pressed
+			root.push_input(event)
+		await process_frame
 
 
 ## Checks the usual limit, then picks one that keeps the match short.

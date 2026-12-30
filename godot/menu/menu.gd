@@ -42,7 +42,14 @@ func _ready() -> void:
 		$Choices.get_child(i).pressed.connect(func() -> void:
 			Sounds.play("click")
 			var players: Array = PAGES[_page].choices[i][1]
-			_start(players, $LimitPicker.limit_for(players.size())))
+			if _page == "pvp":
+				_ask_names(players)
+			else:
+				_start(players, $LimitPicker.limit_for(players.size())))
+	$NamesSetup.chosen.connect(func(players: Array, names: Dictionary) -> void:
+		Sounds.play("click")
+		Match.custom_names = names
+		_start(players, $LimitPicker.limit_for(players.size())))
 	$LimitPicker.changed.connect(_show_limits)
 	$SimulationSetup.chosen.connect(func(bots: Array, limit: int) -> void:
 		Sounds.play("click")
@@ -80,7 +87,18 @@ func _open(page: String) -> void:
 	$Choices.get_child(0).grab_focus()
 
 
+func _ask_names(players: Array) -> void:
+	for node: Control in [$Prompt, $Choices, $LimitPicker]:
+		node.hide()
+	$Back.position.x = 660
+	$NamesSetup.open(players, $LimitPicker.describe(players.size()))
+
+
 func _go_back() -> void:
+	if $NamesSetup.visible:
+		$NamesSetup.hide()
+		_open(_page)
+		return
 	for node: Control in [
 			$Prompt, $Choices, $LimitPicker, $SimulationSetup, $Back]:
 		node.hide()

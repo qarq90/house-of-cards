@@ -12,7 +12,7 @@ and Esc pauses.
 | --- | --- |
 | `rules/` | The rules and the bot, ported from `../rules`. They know nothing about the scene. |
 | `match/` | The scene. `match.gd` shows the events the rules return and collects your moves. Each player has a seat; move things around in `match.tscn`. |
-| `menu/` | The start screen, where you pick a mode and who plays. `limit_picker.gd` is the row of limits, shared by every mode. |
+| `menu/` | The start screen, where you pick a mode and who plays. `names_setup.gd` asks for names in PvP, and `limit_picker.gd` is the row of limits, shared by every mode. |
 | `how_to_play/` | The rules page, opened from the start screen and the pause menu. |
 | `sound/` | Playing sounds, and the mute button. |
 | `tools/` | `make-sounds.js` creates every sound in `assets/sounds`. |

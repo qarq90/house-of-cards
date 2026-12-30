@@ -44,6 +44,7 @@ position = Vector2(1808, 968)
 scale = Vector2(0.28, 0.28)
 
 [node name="Name" type="Label" parent="Table/Seats/You"]
+text_overrun_behavior = 3
 offset_left = 1174.0
 offset_top = 968.0
 offset_right = 1494.0
@@ -94,6 +95,7 @@ position = Vector2(122, 122)
 scale = Vector2(0.34, 0.34)
 
 [node name="Name" type="Label" parent="Table/Seats/Duel"]
+text_overrun_behavior = 3
 offset_left = 466.0
 offset_top = 28.0
 offset_right = 786.0
@@ -144,6 +146,7 @@ position = Vector2(122, 122)
 scale = Vector2(0.34, 0.34)
 
 [node name="Name" type="Label" parent="Table/Seats/TopLeft"]
+text_overrun_behavior = 3
 offset_left = 466.0
 offset_top = 28.0
 offset_right = 786.0
@@ -194,6 +197,7 @@ position = Vector2(1798, 122)
 scale = Vector2(0.34, 0.34)
 
 [node name="Name" type="Label" parent="Table/Seats/TopRight"]
+text_overrun_behavior = 3
 offset_left = 1134.0
 offset_top = 28.0
 offset_right = 1454.0
@@ -244,6 +248,7 @@ position = Vector2(122, 958)
 scale = Vector2(0.34, 0.34)
 
 [node name="Name" type="Label" parent="Table/Seats/BottomLeft"]
+text_overrun_behavior = 3
 offset_left = 466.0
 offset_top = 968.0
 offset_right = 786.0
@@ -456,6 +461,7 @@ theme_override_constants/separation = 24
 alignment = 1
 
 [node name="Title" type="Label" parent="HUD/HandOver/Box"]
+autowrap_mode = 3
 layout_mode = 2
 theme_override_font_sizes/font_size = 38
 horizontal_alignment = 1
