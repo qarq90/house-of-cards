@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://menu/simulation_setup.gd" id="1"]
 [ext_resource type="Theme" path="res://match/theme.tres" id="2"]
+[ext_resource type="PackedScene" path="res://menu/limit_picker.tscn" id="picker"]
 
 [sub_resource type="StyleBoxFlat" id="off"]
 bg_color = Color(0.114, 0.114, 0.122, 1)
@@ -213,38 +214,12 @@ theme_override_font_sizes/font_size = 27
 text = "Trevor"
 horizontal_alignment = 1
 
-[node name="LimitLabel" type="Label" parent="."]
+[node name="LimitPicker" parent="." instance=ExtResource("picker")]
 layout_mode = 0
 offset_left = 380.0
 offset_top = 748.0
-offset_right = 500.0
-offset_bottom = 812.0
-text = "Limit"
-vertical_alignment = 1
-
-[node name="Limits" type="HBoxContainer" parent="."]
-layout_mode = 0
-offset_left = 500.0
-offset_top = 748.0
 offset_right = 1540.0
 offset_bottom = 812.0
-theme_override_constants/separation = 14
-
-[node name="Example" type="Button" parent="Limits"]
-visible = false
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.867, 0.867, 0.867, 0.7)
-theme_override_colors/font_hover_color = Color(0.867, 0.867, 0.867, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_focus_color = Color(0.867, 0.867, 0.867, 1)
-theme_override_styles/normal = SubResource("off")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("on")
-theme_override_styles/hover_pressed = SubResource("on")
-theme_override_styles/focus = SubResource("focus")
-toggle_mode = true
 
 [node name="Start" type="Button" parent="."]
 layout_mode = 0
@@ -255,3 +230,13 @@ offset_bottom = 936.0
 theme_override_colors/font_disabled_color = Color(0.5, 0.5, 0.5, 1)
 theme_override_styles/disabled = SubResource("disabled")
 text = "Start simulation"
+
+[node name="Summary" type="Label" parent="."]
+modulate = Color(1, 1, 1, 0.7)
+layout_mode = 0
+offset_left = 980.0
+offset_top = 944.0
+offset_right = 1260.0
+offset_bottom = 980.0
+theme_override_font_sizes/font_size = 23
+horizontal_alignment = 1

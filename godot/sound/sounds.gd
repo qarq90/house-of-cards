@@ -3,10 +3,10 @@ class_name Sounds
 ##
 ##     Sounds.play("card")
 
-const SETTINGS := "user://settings.cfg"
 ## D minor pentatonic, so rising points always sound in tune.
 const SCALE: Array[int] = [-12, -9, -7, -5, -2, 0, 3, 5, 7, 10, 12]
 
+static var settings_path := "user://settings.cfg" ## the tests use their own
 static var _player: AudioStreamPlayer
 
 
@@ -35,9 +35,9 @@ static func is_muted() -> bool:
 static func set_muted(muted: bool) -> void:
 	AudioServer.set_bus_mute(0, muted)
 	var settings := ConfigFile.new()
-	settings.load(SETTINGS)
+	settings.load(settings_path)
 	settings.set_value("sound", "muted", muted)
-	settings.save(SETTINGS)
+	settings.save(settings_path)
 
 
 ## Each scene's sound button calls this. The player outlives scene changes, so
@@ -46,7 +46,7 @@ static func start(tree: SceneTree) -> void:
 	if _player != null:
 		return
 	var settings := ConfigFile.new()
-	settings.load(SETTINGS)
+	settings.load(settings_path)
 	AudioServer.set_bus_mute(0, settings.get_value("sound", "muted", false))
 	var stream := AudioStreamPolyphonic.new()
 	stream.polyphony = 32

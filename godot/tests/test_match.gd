@@ -29,6 +29,8 @@ func _init() -> void:
 
 func _run() -> void:
 	seed(_seed)
+	# Leaves your own sound setting alone. One file per run: they can overlap.
+	Sounds.settings_path = "user://test_%d.cfg" % OS.get_process_id()
 	Engine.time_scale = SPEED
 	change_scene_to_file("res://menu/menu.tscn")
 	await create_timer(1.0).timeout
@@ -76,6 +78,7 @@ func _run() -> void:
 	print("%s, %d players, seed %d: %d moves, places: %s, %d failures" % [
 		_mode, _players, _seed, moves, rankings, _failures])
 	Engine.time_scale = 1.0
+	DirAccess.remove_absolute(Sounds.settings_path)
 	Sounds._player.free() # still playing the new match
 	await create_timer(0.5).timeout
 	quit(1 if _failures > 0 else 0)
@@ -123,9 +126,46 @@ func _start_match() -> void:
 	if _mode == "simulation":
 		await _set_up_simulation(current_scene.get_node("SimulationSetup"))
 	else:
-		await _click(_center(current_scene.get_node("Choices").get_child(_players - 2)))
+		var limit := await _pick_limit(current_scene.get_node("LimitPicker"))
+		await _shot("limits")
+		var choice: Button = current_scene.get_node("Choices").get_child(_players - 2)
+		if choice.get_node("Limit").text != "Limit %d" % limit:
+			_fail("the choice says %s, not %d" % [choice.get_node("Limit").text, limit])
+		await _click(_center(choice))
+		await process_frame
+		await process_frame
+		if current_scene.state.limit != limit:
+			_fail("asked for limit %d, got %d" % [limit, current_scene.state.limit])
 	await process_frame
 	await process_frame
+
+
+## Checks the usual limit, then picks one that keeps the match short.
+func _pick_limit(picker: LimitPicker) -> int:
+	var buttons := picker.get_children().filter(
+		func(node: Node) -> bool: return node.has_meta("limit"))
+	await _click(_center(buttons[0]))
+	var usual: int = Rules.DEFAULT_LIMITS[_players]
+	if picker.limit_for(_players) != usual:
+		_fail("Usual gives %d" % picker.limit_for(_players))
+	var slowest: Button = buttons[1]
+	if _mode == "simulation" and _players > 2:
+		if slowest.visible:
+			_fail("limit %s is offered to %d players" % [slowest.text, _players])
+	else:
+		await _click(_center(slowest))
+		var expected: int = 19 if _players == 2 else usual
+		if picker.limit_for(_players) != expected:
+			_fail("picking 19 gives %d players %d" % [_players, picker.limit_for(_players)])
+		await _shot("too_slow")
+	await _click(_center(buttons[0]))
+	if _seed % 3 == 0:
+		return usual
+	var short := buttons.filter(
+		func(button: Button) -> bool: return button.get_meta("limit") >= usual)
+	var button: Button = short[_seed % short.size()]
+	await _click(_center(button))
+	return button.get_meta("limit")
 
 
 ## Turns every bot off, then picks the last few and a limit.
@@ -138,12 +178,7 @@ func _set_up_simulation(setup: SimulationSetup) -> void:
 	var bots := SimulationSetup.BOTS.slice(-_players)
 	for id in bots:
 		await _click(_center(setup.get_node("Bots/" + id.capitalize())))
-	if SimulationSetup._limit == 0 and setup.current_limit() != Rules.DEFAULT_LIMITS[_players]:
-		_fail("the limit did not follow the number of bots")
-	var limit: int = SimulationSetup.LIMITS[_seed % SimulationSetup.LIMITS.size()]
-	for button: Button in setup.get_node("Limits").get_children():
-		if button.text == str(limit):
-			await _click(_center(button))
+	var limit := await _pick_limit(setup.get_node("LimitPicker"))
 	await _shot("setup")
 	await _click(_center(setup.get_node("Start")))
 	await process_frame

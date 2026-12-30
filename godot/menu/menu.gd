@@ -41,7 +41,9 @@ func _ready() -> void:
 	for i in 3:
 		$Choices.get_child(i).pressed.connect(func() -> void:
 			Sounds.play("click")
-			_start(PAGES[_page].choices[i][1]))
+			var players: Array = PAGES[_page].choices[i][1]
+			_start(players, $LimitPicker.limit_for(players.size())))
+	$LimitPicker.changed.connect(_show_limits)
 	$SimulationSetup.chosen.connect(func(bots: Array, limit: int) -> void:
 		Sounds.play("click")
 		_start(bots, limit))
@@ -67,6 +69,9 @@ func _open(page: String) -> void:
 		return
 	$Prompt.show()
 	$Choices.show()
+	$LimitPicker.show()
+	$LimitPicker.mode = page
+	_show_limits()
 	$Prompt.text = PAGES[page].prompt
 	for i in 3:
 		var choice: Array = PAGES[page].choices[i]
@@ -76,11 +81,17 @@ func _open(page: String) -> void:
 
 
 func _go_back() -> void:
-	for node: Control in [$Prompt, $Choices, $SimulationSetup, $Back]:
+	for node: Control in [
+			$Prompt, $Choices, $LimitPicker, $SimulationSetup, $Back]:
 		node.hide()
 	$Modes.show()
 	$Modes.get_node({"pvp": "PvP", "pve": "PvE", "simulation": "Simulation"}[_page]).grab_focus()
 	_page = ""
+
+
+func _show_limits() -> void:
+	for i in 3:
+		$Choices.get_child(i).get_node("Limit").text = $LimitPicker.describe(i + 2)
 
 
 func _show_icons(row: HBoxContainer, players: Array) -> void:
@@ -98,7 +109,7 @@ func _show_icons(row: HBoxContainer, players: Array) -> void:
 		row.add_child(icon)
 
 
-func _start(players: Array, limit := 0) -> void:
+func _start(players: Array, limit: int) -> void:
 	Match.mode = _page
 	Match.players = players
 	Match.limit = limit

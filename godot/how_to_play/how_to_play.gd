@@ -8,7 +8,7 @@ signal closed
 const BASICS := [
 	["Goal", "Get rid of all your cards. You start with 10: two in your hand and the rest in your deck. When someone is out, the others play on for the next place."],
 	["Your turn", "Play one of your two cards. A number is added to the sum in the middle. Then you draw until you hold two again."],
-	["Hit the limit", "Make the sum exactly the limit, and everyone else draws 2 cards. It is 21 for two players, 23 for three and 31 for four."],
+	["Hit the limit", "Make the sum exactly the limit, and everyone else draws 2 cards. It is usually 21 for two players, 23 for three and 31 for four."],
 	["Bust", "Go over the limit, and you draw as many cards as the number you played. After a Mirror, it is the number it copied."],
 	["New round", "Whoever hit the limit or went bust may reshuffle, then starts the next round. A new card from the leftover pile sets the sum."],
 ]
