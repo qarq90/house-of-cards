@@ -86,7 +86,8 @@ func _check_change_players() -> void:
 	current_scene.get_node("HUD/End/Box/Buttons/Menu").pressed.emit()
 	await process_frame
 	await process_frame
-	if not current_scene is Menu or not current_scene.get_node("Choices").visible:
+	if not current_scene is Menu or not current_scene.get_node(
+			"SimulationSetup" if _mode == "simulation" else "Choices").visible:
 		_fail("Change players did not open the choices")
 	if Engine.time_scale != SPEED:
 		_fail("the simulation speed was left on")
@@ -119,9 +120,37 @@ func _start_match() -> void:
 	await _click(_center(current_scene.get_node("Modes/" + tile)))
 	await process_frame # the row of choices lays itself out
 	await _shot("choices")
-	await _click(_center(current_scene.get_node("Choices").get_child(_players - 2)))
+	if _mode == "simulation":
+		await _set_up_simulation(current_scene.get_node("SimulationSetup"))
+	else:
+		await _click(_center(current_scene.get_node("Choices").get_child(_players - 2)))
 	await process_frame
 	await process_frame
+
+
+## Turns every bot off, then picks the last few and a limit.
+func _set_up_simulation(setup: SimulationSetup) -> void:
+	for id in SimulationSetup.BOTS:
+		if id in SimulationSetup._picked:
+			await _click(_center(setup.get_node("Bots/" + id.capitalize())))
+	if not setup.get_node("Start").disabled:
+		_fail("a simulation can start without bots")
+	var bots := SimulationSetup.BOTS.slice(-_players)
+	for id in bots:
+		await _click(_center(setup.get_node("Bots/" + id.capitalize())))
+	if SimulationSetup._limit == 0 and setup.current_limit() != Rules.DEFAULT_LIMITS[_players]:
+		_fail("the limit did not follow the number of bots")
+	var limit: int = SimulationSetup.LIMITS[_seed % SimulationSetup.LIMITS.size()]
+	for button: Button in setup.get_node("Limits").get_children():
+		if button.text == str(limit):
+			await _click(_center(button))
+	await _shot("setup")
+	await _click(_center(setup.get_node("Start")))
+	await process_frame
+	await process_frame
+	if Match.players != bots or current_scene.state.limit != limit:
+		_fail("asked for %s to %d, got %s to %d" % [
+			bots, limit, Match.players, current_scene.state.limit])
 
 
 func _check_rules_page() -> void:

@@ -34,6 +34,7 @@ const SPEEDS := [["Slow", 0.6], ["Normal", 1.0], ["Fast", 2.5]]
 ## and "simulation" is bots only.
 static var mode := "pve"
 static var players: Array = ["you", "hedwig"]
+static var limit := 0 ## 0 for the usual limit for this many players
 static var _speed := 1
 
 var state: Dictionary
@@ -131,7 +132,10 @@ func _shows_cards(player: String) -> bool:
 
 
 func _play_match() -> void:
-	state = Rules.create_game({"players": players})
+	var options := {"players": players}
+	if limit > 0:
+		options.limit = limit
+	state = Rules.create_game(options)
 	await _deal()
 	while state.phase != "over" and not _skipping:
 		var player: String = Rules.current_player(state).id

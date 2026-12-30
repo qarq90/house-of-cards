@@ -2,7 +2,8 @@ class_name Menu
 extends Control
 ## The start screen: pick a mode, then who plays.
 
-## Players clockwise from the bottom of the table. See Match.mode.
+## Players clockwise from the bottom of the table. See Match.mode. A simulation
+## has its own page, SimulationSetup.
 const PAGES := {
 	"pvp": {
 		"prompt": "How many players?",
@@ -18,14 +19,6 @@ const PAGES := {
 			["Hedwig", ["you", "hedwig"]],
 			["Hedwig and Crookshanks", ["you", "hedwig", "crookshanks"]],
 			["All three", ["you", "dobby", "hedwig", "crookshanks"]],
-		],
-	},
-	"simulation": {
-		"prompt": "Who do you want to watch?",
-		"choices": [
-			["2 bots", ["hedwig", "crookshanks"]],
-			["3 bots", ["hedwig", "crookshanks", "dobby"]],
-			["4 bots", ["hedwig", "crookshanks", "dobby", "trevor"]],
 		],
 	},
 }
@@ -46,7 +39,12 @@ func _ready() -> void:
 	for button: Button in $Modes.get_children() + [$Back]:
 		button.pressed.connect(Sounds.play.bind("click"))
 	for i in 3:
-		$Choices.get_child(i).pressed.connect(_start.bind(i))
+		$Choices.get_child(i).pressed.connect(func() -> void:
+			Sounds.play("click")
+			_start(PAGES[_page].choices[i][1]))
+	$SimulationSetup.chosen.connect(func(bots: Array, limit: int) -> void:
+		Sounds.play("click")
+		_start(bots, limit))
 	if open_page != "":
 		_open(open_page)
 		open_page = ""
@@ -61,7 +59,14 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 func _open(page: String) -> void:
 	_page = page
-	_show_choices(true)
+	$Modes.hide()
+	$Back.show()
+	$Back.position.x = 660 if page == "simulation" else 870
+	if page == "simulation":
+		$SimulationSetup.open()
+		return
+	$Prompt.show()
+	$Choices.show()
 	$Prompt.text = PAGES[page].prompt
 	for i in 3:
 		var choice: Array = PAGES[page].choices[i]
@@ -71,15 +76,11 @@ func _open(page: String) -> void:
 
 
 func _go_back() -> void:
-	_show_choices(false)
+	for node: Control in [$Prompt, $Choices, $SimulationSetup, $Back]:
+		node.hide()
+	$Modes.show()
 	$Modes.get_node({"pvp": "PvP", "pve": "PvE", "simulation": "Simulation"}[_page]).grab_focus()
 	_page = ""
-
-
-func _show_choices(shown: bool) -> void:
-	$Modes.visible = not shown
-	for node: Control in [$Prompt, $Choices, $Back]:
-		node.visible = shown
 
 
 func _show_icons(row: HBoxContainer, players: Array) -> void:
@@ -97,8 +98,8 @@ func _show_icons(row: HBoxContainer, players: Array) -> void:
 		row.add_child(icon)
 
 
-func _start(choice: int) -> void:
-	Sounds.play("click")
+func _start(players: Array, limit := 0) -> void:
 	Match.mode = _page
-	Match.players = PAGES[_page].choices[choice][1]
+	Match.players = players
+	Match.limit = limit
 	get_tree().change_scene_to_file("res://match/match.tscn")
