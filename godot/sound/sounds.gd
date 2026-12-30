@@ -54,4 +54,5 @@ static func start(tree: SceneTree) -> void:
 	_player.stream = stream
 	_player.volume_db = -4.0 # room for sounds that overlap
 	_player.autoplay = true
+	_player.process_mode = Node.PROCESS_MODE_ALWAYS # for the pause menu
 	tree.root.add_child.call_deferred(_player)

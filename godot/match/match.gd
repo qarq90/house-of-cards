@@ -1,7 +1,7 @@
 class_name Match
 extends Node2D
-## A match against one to three bots. The rules decide what happens; this scene
-## shows the events they return and collects your moves.
+## A match between two to four people or bots. The rules decide what happens;
+## this scene shows the events they return and collects the moves.
 
 signal action_chosen(action: Dictionary)
 signal turn_started ## everything on the table has settled
@@ -12,26 +12,32 @@ const DROP_RADIUS := 330.0
 const DRAG_THRESHOLD := 12.0
 const NAMES := {
 	"you": "You",
+	"player1": "Player 1",
+	"player2": "Player 2",
+	"player3": "Player 3",
+	"player4": "Player 4",
 	"hedwig": "Hedwig",
 	"dobby": "Dobby",
 	"crookshanks": "Crookshanks",
+	"trevor": "Trevor",
 }
-## Who sits where, clockwise from you, for each number of bots.
-const LINE_UPS := {
-	1: {"you": "You", "hedwig": "Duel"},
-	2: {"you": "You", "hedwig": "TopLeft", "crookshanks": "TopRight"},
-	3: {
-		"you": "You",
-		"dobby": "BottomLeft",
-		"hedwig": "TopLeft",
-		"crookshanks": "TopRight",
-	},
+## Seats for each number of players, clockwise from the bottom of the screen.
+const SEATS := {
+	2: ["You", "Duel"],
+	3: ["You", "TopLeft", "TopRight"],
+	4: ["You", "BottomLeft", "TopLeft", "TopRight"],
 }
+const SPEEDS := [["Slow", 0.6], ["Normal", 1.0], ["Fast", 2.5]]
 
-## Set by the menu before this scene opens.
-static var bot_count := 1
+## Set by the menu before this scene opens. Players go clockwise.
+## "pve" is you against bots, "pvp" is people taking turns on this computer,
+## and "simulation" is bots only.
+static var mode := "pve"
+static var players: Array = ["you", "hedwig"]
+static var _speed := 1
 
 var state: Dictionary
+var _viewer := "" # whose cards are shown at the bottom; changes in PvP
 var _seats := {} # player id -> Seat
 var _hands := {} # player id -> CardViews, in the same order as the state
 var _pile: Array[CardView] = []
@@ -41,6 +47,7 @@ var _multiplier := 1
 var _last_house := "gryffindor"
 var _my_turn := false
 var _skipping := false
+var _time_scale := 1.0 # what it was before a simulation changed it
 var _hovered: CardView
 var _held: CardView
 var _grab_offset: Vector2
@@ -61,25 +68,70 @@ func _ready() -> void:
 	$HUD/Reshuffle/Box/Buttons/Yes.pressed.connect(_choose_reshuffle.bind(true))
 	$HUD/Reshuffle/Box/Buttons/No.pressed.connect(_choose_reshuffle.bind(false))
 	$HUD/Skip.pressed.connect(_skip)
+	$HUD/PauseButton.pressed.connect($HUD/PauseMenu.open)
+	$HUD/PauseButton.pressed.connect(Sounds.play.bind("click"))
+	$HUD/PauseMenu.opened.connect(_put_back)
 	$HUD/End/Box/Buttons/Again.pressed.connect(get_tree().reload_current_scene)
 	for button: Button in [
 			$HUD/Reshuffle/Box/Buttons/Yes, $HUD/Reshuffle/Box/Buttons/No, $HUD/Skip,
+			$HUD/HandOver/Box/Show,
 			$HUD/End/Box/Buttons/Again, $HUD/End/Box/Buttons/Menu]:
 		button.pressed.connect(Sounds.play.bind("click"))
 	$HUD/End/Box/Buttons/Menu.pressed.connect(
-		get_tree().change_scene_to_file.bind("res://menu/menu.tscn"))
-	var line_up: Dictionary = LINE_UPS[bot_count]
-	for id: String in line_up:
-		var seat: Seat = get_node("Table/Seats/" + line_up[id])
-		seat.setup(id, NAMES[id])
-		seat.show()
-		_seats[id] = seat
+		func() -> void:
+			Menu.open_page = mode
+			get_tree().change_scene_to_file("res://menu/menu.tscn"))
+	for id: String in players:
 		_hands[id] = []
+	if mode == "pve":
+		_viewer = "you"
+	elif mode == "simulation":
+		$HUD/Skip.position = Vector2(1400, 680)
+		$HUD/Skip.show()
+		$HUD/Speed.show()
+		$HUD/Speed.pressed.connect(_change_speed)
+		_time_scale = Engine.time_scale
+		_set_speed(_speed)
+	_seat_players(players[0])
 	_play_match()
 
 
+func _exit_tree() -> void:
+	if mode == "simulation":
+		Engine.time_scale = _time_scale
+
+
+## Puts one player at the bottom and the others clockwise around the table.
+func _seat_players(first: String) -> void:
+	for i in players.size():
+		var id: String = players[(players.find(first) + i) % players.size()]
+		var seat: Seat = get_node("Table/Seats/" + SEATS[players.size()][i])
+		seat.setup(id, NAMES[id])
+		seat.show()
+		_seats[id] = seat
+
+
+func _change_speed() -> void:
+	Sounds.play("click")
+	_set_speed((_speed + 1) % SPEEDS.size())
+
+
+func _set_speed(index: int) -> void:
+	_speed = index
+	Engine.time_scale = _time_scale * SPEEDS[index][1]
+	$HUD/Speed.text = "Speed: " + SPEEDS[index][0]
+
+
+func _is_human(player: String) -> bool:
+	return mode == "pvp" or player == "you"
+
+
+func _shows_cards(player: String) -> bool:
+	return mode == "simulation" or player == _viewer
+
+
 func _play_match() -> void:
-	state = Rules.create_game({"players": _seats.keys()})
+	state = Rules.create_game({"players": players})
 	await _deal()
 	while state.phase != "over" and not _skipping:
 		var player: String = Rules.current_player(state).id
@@ -87,10 +139,12 @@ func _play_match() -> void:
 			_seats[id].set_active(id == player)
 		turn_started.emit()
 		var action: Dictionary
-		if player == "you":
-			action = await _ask_you()
+		if _is_human(player):
+			if player != _viewer:
+				await _hand_over(player)
+			action = await _ask_player()
 		else:
-			await _wait(0.7 if bot_count == 1 else 0.45)
+			await _wait(0.7 if players.size() == 2 else 0.45)
 			action = Bot.choose_action(state)
 		await _show_events(Rules.apply_action(state, action))
 	while state.phase != "over":
@@ -131,11 +185,39 @@ func _deal() -> void:
 	})
 
 
-# --- Your turn ---------------------------------------------------------------
+# --- A person's turn ---------------------------------------------------------------
 
-func _ask_you() -> Dictionary:
+## Hides everyone's cards until the next person says they are at the screen.
+func _hand_over(player: String) -> void:
+	var before := _viewer
+	_viewer = ""
+	if before != "":
+		await _wait(0.5) # a moment to see the card you drew
+		for view: CardView in _hands[before]:
+			view.flip(false)
+		await _wait(0.35)
+	_seat_players(player)
+	for id: String in players:
+		_arrange_hand(id, 0.45)
+		_seats[id].set_house(_last_house)
+		_seats[id].set_active(id == player)
+		_update_count(id)
+		if id in state.rankings:
+			_seats[id].show_place(state.rankings.find(id) + 1)
+	Sounds.play("turn")
+	$HUD/HandOver/Box/Title.text = "%s, it's your turn" % NAMES[player]
+	$HUD/HandOver.show()
+	$HUD/HandOver/Box/Show.grab_focus()
+	await $HUD/HandOver/Box/Show.pressed
+	$HUD/HandOver.hide()
+	_viewer = player
+	for view: CardView in _hands[player]:
+		view.flip(true)
+
+
+func _ask_player() -> Dictionary:
 	if state.phase == "reshuffle":
-		var held: int = _hands.you.size()
+		var held: int = _hands[_viewer].size()
 		$HUD/Reshuffle/Box/Help.text = (
 			"Shuffle your hand into your deck and draw two new cards."
 			if held > 0 else "Shuffle your deck before you draw two new cards.")
@@ -144,7 +226,7 @@ func _ask_you() -> Dictionary:
 		$HUD/Reshuffle/Box/Buttons/Yes.grab_focus()
 	else:
 		_my_turn = true
-		if bot_count > 1:
+		if mode == "pve" and players.size() > 2:
 			Sounds.play("turn")
 		_update_hover(get_global_mouse_position())
 	var action: Dictionary = await action_chosen
@@ -155,12 +237,12 @@ func _ask_you() -> Dictionary:
 
 
 func _choose_reshuffle(reshuffle: bool) -> void:
-	action_chosen.emit({"type": "reshuffle", "player": "you", "reshuffle": reshuffle})
+	action_chosen.emit({"type": "reshuffle", "player": _viewer, "reshuffle": reshuffle})
 
 
 func _play(view: CardView) -> void:
 	_held = null
-	action_chosen.emit({"type": "play", "player": "you", "card_id": view.card.id})
+	action_chosen.emit({"type": "play", "player": _viewer, "card_id": view.card.id})
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -181,8 +263,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			_release(event.position)
 	elif event is InputEventKey and event.pressed and not event.echo:
 		var index: int = event.keycode - KEY_1
-		if index >= 0 and index < _hands.you.size():
-			_play(_hands.you[index])
+		if index >= 0 and index < _hands[_viewer].size():
+			_play(_hands[_viewer][index])
 
 
 func _pick_up(view: CardView, at: Vector2) -> void:
@@ -201,12 +283,19 @@ func _release(at: Vector2) -> void:
 	if not dragged or at.distance_to(_ring.position) < DROP_RADIUS:
 		_play(view)
 	else:
-		_arrange_hand("you")
+		_arrange_hand(_viewer)
 		_update_hover(at)
 
 
+## Pausing in the middle of a drag returns the card to your hand.
+func _put_back() -> void:
+	if _held:
+		_held = null
+		_arrange_hand(_viewer)
+
+
 func _update_hover(at: Vector2) -> void:
-	for view: CardView in _hands.you:
+	for view: CardView in _hands[_viewer]:
 		if view.contains(at):
 			_set_hovered(view)
 			return
@@ -218,7 +307,7 @@ func _set_hovered(view: CardView) -> void:
 		return
 	_hovered = view
 	if _my_turn:
-		_arrange_hand("you", 0.15)
+		_arrange_hand(_viewer, 0.15)
 	$HUD/CardName.text = _card_title(view.card) if view else ""
 	$HUD/CardHelp.text = _card_help(view.card) if view else ""
 	_ring.preview_sum = Rules.sum_after(view.card, state) if view else -1
@@ -231,7 +320,9 @@ func _card_title(card: Dictionary) -> String:
 func _card_help(card: Dictionary) -> String:
 	var after := Rules.sum_after(card, state)
 	var last: int = maxi(state.last_number, 0)
-	var limit_hit := "Hedwig draws 2." if bot_count == 1 else "The others draw 2 each."
+	var limit_hit := "The others draw 2 each."
+	if players.size() == 2:
+		limit_hit = "%s draws 2." % NAMES[players[1 - players.find(_viewer)]]
 	var text := ""
 	match card.name:
 		"hallows":
@@ -381,7 +472,7 @@ func _show_swapped(event: Dictionary) -> void:
 	var new := _new_card(event.from_deck, deck.position, deck.card_scale)
 	_hands[player].append(new)
 	old.flip(false)
-	new.flip(player == "you")
+	new.flip(_shows_cards(player))
 	_arrange_hand(player, 0.5)
 	await old.move_to(deck.position, deck.card_scale, 0.0, 0.5).finished
 	old.queue_free()
@@ -430,7 +521,8 @@ func _show_finished(event: Dictionary) -> void:
 		ordinal(event.place) + " place!",
 		"%s out of cards" % ("You are" if is_you else NAMES[event.player] + " is"),
 		Palette.LIGHT)
-	$HUD/Skip.visible = is_you or $HUD/Skip.visible
+	if is_you:
+		$HUD/Skip.show()
 
 
 func _show_penalty(event: Dictionary) -> void:
@@ -468,7 +560,7 @@ func _show_drew(event: Dictionary) -> void:
 	for card in event.cards:
 		var view := _new_card(card, deck.position, deck.card_scale)
 		_hands[player].append(view)
-		view.flip(player == "you")
+		view.flip(_shows_cards(player))
 		Sounds.play_card("draw")
 		_arrange_hand(player)
 		_update_count(player)
@@ -504,13 +596,16 @@ func _show_round_started(event: Dictionary) -> void:
 
 func _show_end() -> void:
 	$HUD/Skip.hide()
+	$HUD/Speed.hide()
+	$HUD/PauseButton.hide()
+	$HUD/PauseMenu.enabled = false
 	var your_place: int = state.rankings.find("you") + 1
 	$HUD/End/Box/Title.text = (
-		"You Win!" if your_place == 1
-		else "Hedwig Wins" if bot_count == 1
+		NAMES[state.rankings[0]] + " Wins" if mode != "pve" or (your_place != 1 and players.size() == 2)
+		else "You Win!" if your_place == 1
 		else "You Came " + ordinal(your_place))
 	Sounds.play(
-		"win" if your_place == 1
+		"win" if your_place == 1 or mode != "pve"
 		else "lose" if your_place == state.rankings.size()
 		else "place")
 	for i in state.rankings.size():
@@ -527,7 +622,7 @@ func _add_place(place: int, id: String) -> void:
 	var place_label := Label.new()
 	place_label.text = ordinal(place)
 	var icon := TextureRect.new()
-	icon.texture = load("res://assets/icons/%s.png" % id)
+	icon.texture = Seat.icon_for(id)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.custom_minimum_size = Vector2(56, 56)
@@ -537,7 +632,7 @@ func _add_place(place: int, id: String) -> void:
 	left_label.text = "" if left == 0 else "%d card%s left" % [left, "" if left == 1 else "s"]
 	left_label.modulate.a = 0.7
 	for control: Control in [place_label, icon, name_label, left_label]:
-		control.modulate = Color(control.modulate, 1.0 if id == "you" else 0.75)
+		control.modulate = Color(control.modulate, 1.0 if id == "you" or mode != "pve" else 0.75)
 		$HUD/End/Box/Places.add_child(control)
 
 
@@ -634,5 +729,8 @@ func _burst(color: Color) -> void:
 	particles.emitting = true
 
 
+## Unlike a timer, this stops while paused and ends when you leave the match.
 func _wait(seconds: float) -> Signal:
-	return get_tree().create_timer(seconds).timeout
+	var tween := create_tween()
+	tween.tween_interval(seconds)
+	return tween.finished

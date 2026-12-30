@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://sound/sound_button.gd" id="sound"]
+[ext_resource type="PackedScene" path="res://how_to_play/how_to_play.tscn" id="how_to_play"]
 [ext_resource type="Script" path="res://menu/menu.gd" id="1"]
 [ext_resource type="Theme" path="res://match/theme.tres" id="2"]
 [ext_resource type="FontFile" path="res://assets/fonts/harry_p.ttf" id="3"]
@@ -94,6 +95,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Prompt" type="Label" parent="."]
+visible = false
 layout_mode = 0
 offset_left = 260.0
 offset_top = 470.0
@@ -103,7 +105,148 @@ theme_override_font_sizes/font_size = 32
 text = "Who do you want to play against?"
 horizontal_alignment = 1
 
+[node name="Modes" type="HBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 200.0
+offset_top = 530.0
+offset_right = 1720.0
+offset_bottom = 770.0
+theme_override_constants/separation = 30
+
+[node name="PvP" type="Button" parent="Modes"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("normal")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("hover")
+theme_override_styles/focus = SubResource("hover")
+
+[node name="Title" type="Label" parent="Modes/PvP"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 34.0
+offset_bottom = 154.0
+theme_override_colors/font_color = Color(0.76, 0.149, 0.149, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 84
+text = "PvP"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Help" type="Label" parent="Modes/PvP"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -76.0
+offset_bottom = -30.0
+theme_override_font_sizes/font_size = 23
+text = "Take turns on this computer"
+horizontal_alignment = 1
+
+[node name="PvE" type="Button" parent="Modes"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("normal")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("hover")
+theme_override_styles/focus = SubResource("hover")
+
+[node name="Title" type="Label" parent="Modes/PvE"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 34.0
+offset_bottom = 154.0
+theme_override_colors/font_color = Color(0.027, 0.584, 0.784, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 84
+text = "PvE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Help" type="Label" parent="Modes/PvE"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -76.0
+offset_bottom = -30.0
+theme_override_font_sizes/font_size = 23
+text = "Play against the bots"
+horizontal_alignment = 1
+
+[node name="HowTo" type="Button" parent="Modes"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("normal")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("hover")
+theme_override_styles/focus = SubResource("hover")
+
+[node name="Title" type="Label" parent="Modes/HowTo"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 34.0
+offset_bottom = 154.0
+theme_override_colors/font_color = Color(0.133, 0.627, 0.282, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 84
+text = "How to"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Help" type="Label" parent="Modes/HowTo"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -76.0
+offset_bottom = -30.0
+theme_override_font_sizes/font_size = 23
+text = "Learn the rules"
+horizontal_alignment = 1
+
+[node name="Simulation" type="Button" parent="Modes"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("normal")
+theme_override_styles/hover = SubResource("hover")
+theme_override_styles/pressed = SubResource("hover")
+theme_override_styles/focus = SubResource("hover")
+
+[node name="Title" type="Label" parent="Modes/Simulation"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_top = 34.0
+offset_bottom = 154.0
+theme_override_colors/font_color = Color(0.816, 0.651, 0.157, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 84
+text = "Simulation"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Help" type="Label" parent="Modes/Simulation"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -76.0
+offset_bottom = -30.0
+theme_override_font_sizes/font_size = 23
+text = "Watch the bots play"
+horizontal_alignment = 1
+
 [node name="Choices" type="HBoxContainer" parent="."]
+visible = false
 layout_mode = 0
 offset_left = 300.0
 offset_top = 560.0
@@ -210,3 +353,15 @@ offset_bottom = 570.0
 focus_mode = 0
 flat = true
 script = ExtResource("sound")
+
+[node name="Back" type="Button" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 870.0
+offset_top = 876.0
+offset_right = 1050.0
+offset_bottom = 936.0
+text = "Back"
+
+[node name="HowToPlay" parent="." instance=ExtResource("how_to_play")]
+layout_mode = 0

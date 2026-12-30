@@ -1,14 +1,16 @@
 extends SceneTree
 ## Plays a whole match through the real scene, using mouse, keyboard and buttons,
 ## and checks that the cards on screen agree with the rules after every move.
-## godot --headless --script res://tests/test_match.gd -- <bots> <seed> [folder]
+## godot --headless --script res://tests/test_match.gd -- <mode> <players> <seed> [folder]
+## The mode is pve, pvp or simulation, with 2 to 4 players.
 ## With a folder it saves screenshots there, which needs a window: no --headless.
 
 const SPEED := 6.0
 const MAX_MOVES := 1000
 
 var _failures := 0
-var _bots := 1
+var _mode := "pve"
+var _players := 2
 var _seed := 7
 var _shots := ""
 var _shot_count := 0
@@ -16,11 +18,12 @@ var _shot_count := 0
 
 func _init() -> void:
 	var arguments := OS.get_cmdline_user_args()
-	if arguments.size() > 1:
-		_bots = int(arguments[0])
-		_seed = int(arguments[1])
 	if arguments.size() > 2:
-		_shots = arguments[2]
+		_mode = arguments[0]
+		_players = int(arguments[1])
+		_seed = int(arguments[2])
+	if arguments.size() > 3:
+		_shots = arguments[3]
 	_run.call_deferred()
 
 
@@ -31,25 +34,27 @@ func _run() -> void:
 	await create_timer(1.0).timeout
 	await _shot("menu")
 	await _check_mute()
-	await _click(current_scene.get_node("Choices").get_child(_bots - 1) \
-		.get_global_rect().get_center())
-	await process_frame
-	await process_frame
-	if Match.bot_count != _bots:
-		_fail("the menu did not start a match against %d bots" % _bots)
+	await _check_rules_page()
+	await _start_match()
+	await _check_pause()
+	if Match.mode != _mode or Match.players.size() != _players:
+		_fail("the menu started %s with %s" % [Match.mode, Match.players])
 	var game: Node = current_scene
 	game.turn_started.connect(_check.bind(game))
 	var moves := 0
 	while game.state.phase != "over" and moves < MAX_MOVES:
 		await process_frame
-		if game.get_node("HUD/Reshuffle").visible:
+		if game.get_node("HUD/HandOver").visible:
+			await _check_hand_over(game)
+		elif game.get_node("HUD/Reshuffle").visible:
 			await _shot("reshuffle")
 			var wanted: bool = Bot.choose_action(game.state).reshuffle
 			var button: Button = game.get_node(
 				"HUD/Reshuffle/Box/Buttons/" + ("Yes" if wanted else "No"))
 			await _click(button.get_global_rect().get_center())
 			moves += 1
-		elif game.get_node("HUD/Skip").visible and _seed % 2 == 0:
+		elif game.get_node("HUD/Skip").visible and _seed % 2 == 0 and (
+				_mode == "pve" or game.state.round > 3):
 			await _shot("skip") # odd seeds watch the bots finish instead
 			await _click(game.get_node("HUD/Skip").get_global_rect().get_center())
 		elif game._my_turn:
@@ -67,12 +72,37 @@ func _run() -> void:
 	await _shot("end")
 	var rankings: Array = game.state.rankings
 	await _check_play_again(game)
-	print("%d bots, seed %d: %d moves, places: %s, %d failures" % [
-		Match.bot_count, _seed, moves, rankings, _failures])
+	await _check_change_players()
+	print("%s, %d players, seed %d: %d moves, places: %s, %d failures" % [
+		_mode, _players, _seed, moves, rankings, _failures])
 	Engine.time_scale = 1.0
 	Sounds._player.free() # still playing the new match
 	await create_timer(0.5).timeout
 	quit(1 if _failures > 0 else 0)
+
+
+## The end panel's other button goes straight to this mode's choices.
+func _check_change_players() -> void:
+	current_scene.get_node("HUD/End/Box/Buttons/Menu").pressed.emit()
+	await process_frame
+	await process_frame
+	if not current_scene is Menu or not current_scene.get_node("Choices").visible:
+		_fail("Change players did not open the choices")
+	if Engine.time_scale != SPEED:
+		_fail("the simulation speed was left on")
+	await _key(KEY_ESCAPE)
+	if not current_scene.get_node("Modes").visible:
+		_fail("Esc did not go back to the modes")
+
+
+func _check_hand_over(game: Node) -> void:
+	await _shot("hand_over")
+	for id: String in game._hands:
+		if game._hands[id].any(func(view: CardView) -> bool: return view.face_up):
+			_fail("%s's cards can be seen while handing over" % id)
+	await _click(_center(game.get_node("HUD/HandOver/Box/Show")))
+	if game._viewer != Rules.current_player(game.state).id:
+		_fail("the wrong player was handed the screen")
 
 
 func _check_play_again(game: Node) -> void:
@@ -84,27 +114,132 @@ func _check_play_again(game: Node) -> void:
 		_fail("Play again did not start a new match")
 
 
+func _start_match() -> void:
+	var tile: String = {"pvp": "PvP", "pve": "PvE", "simulation": "Simulation"}[_mode]
+	await _click(_center(current_scene.get_node("Modes/" + tile)))
+	await process_frame # the row of choices lays itself out
+	await _shot("choices")
+	await _click(_center(current_scene.get_node("Choices").get_child(_players - 2)))
+	await process_frame
+	await process_frame
+
+
+func _check_rules_page() -> void:
+	var page: Control = current_scene.get_node("HowToPlay")
+	await _click(_center(current_scene.get_node("Modes/HowTo")))
+	if not page.visible:
+		_fail("How to play did not open")
+	await _shot("rules")
+	_check_fits(page)
+	await _click(_center(page.get_node("Back")))
+	if page.visible:
+		_fail("Back did not close the rules")
+
+
+func _check_fits(page: Control) -> void:
+	for row: Array in [["Basics", "SpecialsTitle"], ["Specials", "Back"]]:
+		var bottom: float = page.get_node(row[0]).get_global_rect().end.y
+		if bottom > page.get_node(row[1]).get_global_rect().position.y:
+			_fail("%s runs into %s" % row)
+
+
+## Pauses while cards are being dealt, then restarts, then during your turn
+## with a card in hand, then leaves and starts over.
+func _check_pause() -> void:
+	var game: Node = current_scene
+	var menu: Control = game.get_node("HUD/PauseMenu")
+	await create_timer(1.0).timeout
+	await _click(_center(game.get_node("HUD/PauseButton")))
+	await _shot("paused")
+	if not menu.visible:
+		_fail("the pause button did nothing")
+	var before := _snapshot(game)
+	await create_timer(6.0).timeout
+	if _snapshot(game) != before:
+		_fail("the match went on while paused")
+	await _click(_center(menu.get_node("Panel/Box/Buttons/Rules")))
+	await _key(KEY_ESCAPE)
+	if menu.get_node("HowToPlay").visible or not menu.visible:
+		_fail("Esc should close only the rules")
+	await _key(KEY_ESCAPE)
+	if menu.visible or paused:
+		_fail("Esc did not resume")
+	await create_timer(2.0).timeout
+	if _snapshot(game) == before:
+		_fail("the match did not go on after the pause")
+
+	await _key(KEY_ESCAPE)
+	await _click(_center(menu.get_node("Panel/Box/Buttons/Restart")))
+	await process_frame
+	await process_frame
+	if current_scene == game or paused:
+		_fail("Restart did not start a new match")
+	game = current_scene
+	menu = game.get_node("HUD/PauseMenu")
+	if _mode == "simulation":
+		var speed: Button = game.get_node("HUD/Speed")
+		for label: String in ["Speed: Fast", "Speed: Slow", "Speed: Normal"]:
+			await _click(_center(speed))
+			if speed.text != label:
+				_fail("the speed button shows %s, not %s" % [speed.text, label])
+	else:
+		await _check_pause_while_dragging(game, menu)
+	await _key(KEY_ESCAPE)
+	await _click(_center(menu.get_node("Panel/Box/Buttons/Leave")))
+	await process_frame
+	await process_frame
+	if paused or not current_scene is Menu:
+		_fail("Leave did not open the start screen")
+	await create_timer(1.0).timeout
+	await _start_match()
+
+
+func _check_pause_while_dragging(game: Node, menu: Control) -> void:
+	while not game._my_turn:
+		if game.get_node("HUD/HandOver").visible:
+			await _check_hand_over(game)
+		await process_frame
+	await create_timer(0.5).timeout
+	var card: CardView = game._hands[game._viewer][0]
+	var home := card.position
+	_mouse_button(home, true)
+	_mouse_move(home + Vector2(0, -200))
+	await _key(KEY_ESCAPE)
+	_mouse_button(home + Vector2(0, -200), false)
+	await _key(KEY_1)
+	if not game._my_turn:
+		_fail("a card was played while paused")
+	await _click(_center(menu.get_node("Panel/Box/Buttons/Resume")))
+	_mouse_move(Vector2(960, 500))
+	await create_timer(1.0).timeout
+	if game._held or card.position.distance_to(home) > 40:
+		_fail("a card held while pausing did not go back")
+
+
+## Everything that should stand still while paused.
+func _snapshot(game: Node) -> Array:
+	return [game.state.round, game.state.current, game.state.discard.size(),
+		game.get_node("Table/Cards").get_children().map(
+			func(view: Node2D) -> Transform2D: return view.transform)]
+
+
 func _check_mute() -> void:
 	var before := Sounds.is_muted()
 	await _click(current_scene.get_node("SoundButton").get_global_rect().get_center())
 	if Sounds.is_muted() == before:
 		_fail("the sound button did nothing")
 	await _shot("muted")
-	var key := InputEventKey.new()
-	key.keycode = KEY_M
-	key.pressed = true
-	root.push_input(key)
-	await process_frame
+	await _key(KEY_M)
 	if Sounds.is_muted() != before:
 		_fail("the M key did nothing")
 
 
 func _make_move(game: Node, move: int) -> void:
 	var id: String = Bot.choose_action(game.state).card_id
-	var index: int = game._hands.you.find_custom(
+	var index: int = game._hands[game._viewer].find_custom(
 		func(view: CardView) -> bool: return view.card.id == id)
 	await create_timer(0.5).timeout # let the hand settle
-	var from: Vector2 = game._hands.you[index].position
+	var from: Vector2 = game._hands[game._viewer][index].position
 	var before: int = game.state.discard.size()
 	var round_before: int = game.state.round
 	match move % 3:
@@ -142,6 +277,9 @@ func _make_move(game: Node, move: int) -> void:
 
 func _check(game: Node) -> void:
 	for player in game.state.players:
+		for view: CardView in game._hands[player.id]:
+			if view.face_up != game._shows_cards(player.id):
+				_fail("%s's cards face the wrong way" % player.id)
 		var shown: Array = game._hands[player.id].map(
 			func(view: CardView) -> String: return view.card.id)
 		var held: Array = player.hand.map(
@@ -165,6 +303,19 @@ func _click(at: Vector2) -> void:
 	_mouse_move(at)
 	_mouse_button(at, true)
 	_mouse_button(at, false)
+	await process_frame
+
+
+func _center(control: Control) -> Vector2:
+	return control.get_global_rect().get_center()
+
+
+func _key(code: Key) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = code
+		event.pressed = pressed
+		root.push_input(event)
 	await process_frame
 
 

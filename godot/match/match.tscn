@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://sound/sound_button.gd" id="sound"]
+[ext_resource type="Script" path="res://match/pause_button.gd" id="pause"]
+[ext_resource type="PackedScene" path="res://match/pause_menu.tscn" id="pause_menu"]
 [ext_resource type="Script" path="res://match/match.gd" id="1"]
 [ext_resource type="Script" path="res://match/seat.gd" id="2"]
 [ext_resource type="Script" path="res://match/limit_ring.gd" id="3"]
@@ -439,6 +441,44 @@ text = "Reshuffle"
 layout_mode = 2
 text = "Keep my hand"
 
+[node name="HandOver" type="PanelContainer" parent="HUD"]
+visible = false
+offset_left = 560.0
+offset_top = 370.0
+offset_right = 1360.0
+offset_bottom = 620.0
+theme = ExtResource("6")
+theme_override_styles/panel = SubResource("panel")
+
+[node name="Box" type="VBoxContainer" parent="HUD/HandOver"]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="Title" type="Label" parent="HUD/HandOver/Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 38
+horizontal_alignment = 1
+
+[node name="Help" type="Label" parent="HUD/HandOver/Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Everyone else, look away."
+horizontal_alignment = 1
+
+[node name="Show" type="Button" parent="HUD/HandOver/Box"]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Show my cards"
+
+[node name="Speed" type="Button" parent="HUD"]
+visible = false
+offset_left = 1400.0
+offset_top = 756.0
+offset_right = 1680.0
+offset_bottom = 816.0
+theme = ExtResource("6")
+
 [node name="Skip" type="Button" parent="HUD"]
 visible = false
 offset_left = 830.0
@@ -488,7 +528,19 @@ text = "Play again"
 layout_mode = 2
 text = "Change players"
 
+[node name="PauseButton" type="Button" parent="HUD"]
+offset_left = 1836.0
+offset_top = 440.0
+offset_right = 1896.0
+offset_bottom = 500.0
+focus_mode = 0
+flat = true
+script = ExtResource("pause")
+
+[node name="PauseMenu" parent="HUD" instance=ExtResource("pause_menu")]
+
 [node name="SoundButton" type="Button" parent="HUD"]
+process_mode = 3
 offset_left = 1836.0
 offset_top = 510.0
 offset_right = 1896.0

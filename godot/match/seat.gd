@@ -26,10 +26,15 @@ var house_color := Palette.LIGHT:
 @onready var deck: DeckPile = $Deck
 
 
+## People share one icon.
+static func icon_for(id: String) -> Texture2D:
+	return load("res://assets/icons/%s.png" % ("you" if id.begins_with("player") else id))
+
+
 func setup(id: String, display_name: String) -> void:
 	player = id
 	$Name.text = display_name.to_upper()
-	$Icon.texture = load("res://assets/icons/%s.png" % id)
+	$Icon.texture = icon_for(id)
 	$Place.text = ""
 
 
