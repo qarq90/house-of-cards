@@ -3,7 +3,7 @@
 Matches against one to three bots, made with Godot 4.8. Open this folder in Godot and
 press F5.
 
-**Controls:** drag a card onto the ring, double-click it, or press 1 or 2. Hover
+**Controls:** click a card, drag it onto the ring, or press 1 or 2. Hover
 over a card to see what it would do. M turns the sound on or off.
 
 | Folder | Contents |
@@ -28,3 +28,12 @@ every step. After changing a rule, change it in both places and record again wit
 `test_match.gd` plays a whole match with mouse and keyboard input, starting from
 the menu. The numbers are how many bots to play against and the seed. With an
 even seed it skips to the results once you are out.
+
+## Windows build
+
+```
+godot --headless --export-release Windows
+```
+
+This creates `build/House of Cards.exe`, one file that runs without Godot. It
+needs Godot's export templates (Editor > Manage Export Templates).

@@ -130,7 +130,7 @@ func _make_move(game: Node, move: int) -> void:
 			key.pressed = true
 			root.push_input(key)
 		2:
-			_mouse_button(from, true, true)
+			_mouse_button(from, true)
 			_mouse_button(from, false)
 	await process_frame
 	if game._my_turn and game.state.round == round_before and game.state.discard.size() == before:
@@ -175,13 +175,12 @@ func _mouse_move(at: Vector2) -> void:
 	root.push_input(event, true)
 
 
-func _mouse_button(at: Vector2, pressed: bool, double := false) -> void:
+func _mouse_button(at: Vector2, pressed: bool) -> void:
 	var event := InputEventMouseButton.new()
 	event.button_index = MOUSE_BUTTON_LEFT
 	event.position = at
 	event.global_position = at
 	event.pressed = pressed
-	event.double_click = double
 	root.push_input(event, true)
 
 

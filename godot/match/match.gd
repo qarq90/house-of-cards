@@ -175,9 +175,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.pressed:
 			_update_hover(event.position)
-			if _hovered and event.double_click:
-				_play(_hovered)
-			elif _hovered:
+			if _hovered:
 				_pick_up(_hovered, event.position)
 		elif _held:
 			_release(event.position)
@@ -200,7 +198,7 @@ func _release(at: Vector2) -> void:
 	var view := _held
 	_held = null
 	var dragged := at.distance_to(_press_position) > DRAG_THRESHOLD
-	if dragged and at.distance_to(_ring.position) < DROP_RADIUS:
+	if not dragged or at.distance_to(_ring.position) < DROP_RADIUS:
 		_play(view)
 	else:
 		_arrange_hand("you")
