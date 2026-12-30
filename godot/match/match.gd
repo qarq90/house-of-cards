@@ -1,0 +1,616 @@
+class_name Match
+extends Node2D
+## A match against one to three bots. The rules decide what happens; this scene
+## shows the events they return and collects your moves.
+
+signal action_chosen(action: Dictionary)
+signal turn_started ## everything on the table has settled
+
+const CARD_VIEW := preload("res://match/card_view.tscn")
+const PILE_SCALE := 0.36
+const DROP_RADIUS := 330.0
+const DRAG_THRESHOLD := 12.0
+const NAMES := {
+	"you": "You",
+	"hedwig": "Hedwig",
+	"dobby": "Dobby",
+	"crookshanks": "Crookshanks",
+}
+## Who sits where, clockwise from you, for each number of bots.
+const LINE_UPS := {
+	1: {"you": "You", "hedwig": "Duel"},
+	2: {"you": "You", "hedwig": "TopLeft", "crookshanks": "TopRight"},
+	3: {
+		"you": "You",
+		"dobby": "BottomLeft",
+		"hedwig": "TopLeft",
+		"crookshanks": "TopRight",
+	},
+}
+
+## Set by the menu before this scene opens.
+static var bot_count := 1
+
+var state: Dictionary
+var _seats := {} # player id -> Seat
+var _hands := {} # player id -> CardViews, in the same order as the state
+var _pile: Array[CardView] = []
+var _card_counts := {}
+var _sum := 0
+var _multiplier := 1
+var _last_house := "gryffindor"
+var _my_turn := false
+var _skipping := false
+var _hovered: CardView
+var _held: CardView
+var _grab_offset: Vector2
+var _press_position: Vector2
+
+@onready var _table: Node2D = $Table
+@onready var _cards: Node2D = $Table/Cards
+@onready var _ring: LimitRing = $Table/Ring
+@onready var _leftover: DeckPile = $Table/Leftover
+@onready var _banner: Banner = $HUD/Banner
+
+
+static func ordinal(place: int) -> String:
+	return ["1st", "2nd", "3rd", "4th"][place - 1]
+
+
+func _ready() -> void:
+	$HUD/Reshuffle/Box/Buttons/Yes.pressed.connect(_choose_reshuffle.bind(true))
+	$HUD/Reshuffle/Box/Buttons/No.pressed.connect(_choose_reshuffle.bind(false))
+	$HUD/Skip.pressed.connect(_skip)
+	$HUD/End/Box/Buttons/Again.pressed.connect(get_tree().reload_current_scene)
+	$HUD/End/Box/Buttons/Menu.pressed.connect(
+		get_tree().change_scene_to_file.bind("res://menu/menu.tscn"))
+	var line_up: Dictionary = LINE_UPS[bot_count]
+	for id: String in line_up:
+		var seat: Seat = get_node("Table/Seats/" + line_up[id])
+		seat.setup(id, NAMES[id])
+		seat.show()
+		_seats[id] = seat
+		_hands[id] = []
+	_play_match()
+
+
+func _play_match() -> void:
+	state = Rules.create_game({"players": _seats.keys()})
+	await _deal()
+	while state.phase != "over" and not _skipping:
+		var player: String = Rules.current_player(state).id
+		for id: String in _seats:
+			_seats[id].set_active(id == player)
+		turn_started.emit()
+		var action: Dictionary
+		if player == "you":
+			action = await _ask_you()
+		else:
+			await _wait(0.7 if bot_count == 1 else 0.45)
+			action = Bot.choose_action(state)
+		await _show_events(Rules.apply_action(state, action))
+	while state.phase != "over":
+		Rules.apply_action(state, Bot.choose_action(state))
+	_show_end()
+
+
+func _show_events(events: Array) -> void:
+	for i in events.size():
+		if _skipping:
+			return
+		await _show_event(events[i])
+		# Penalty cards for several players fly at the same time.
+		if events[i].type == "penalty" and (i + 1 == events.size() or events[i + 1].type != "penalty"):
+			await _wait(0.45)
+
+
+## Once you are out, the bots can play the rest without the animations.
+func _skip() -> void:
+	_skipping = true
+	$HUD/Skip.hide()
+
+
+func _deal() -> void:
+	_ring.limit = state.limit
+	$HUD/Limit.text = "/ %d" % state.limit
+	_leftover.count = state.leftover.size() + state.discard.size()
+	for player in state.players:
+		_card_counts[player.id] = player.hand.size() + player.deck.size()
+		_update_count(player.id)
+	await _wait(0.4)
+	for player in state.players:
+		await _show_drew({"player": player.id, "cards": player.hand})
+	await _show_round_started({
+		"round": state.round,
+		"card": state.discard[0] if not state.discard.is_empty() else {},
+		"sum": state.sum,
+	})
+
+
+# --- Your turn ---------------------------------------------------------------
+
+func _ask_you() -> Dictionary:
+	if state.phase == "reshuffle":
+		var held: int = _hands.you.size()
+		$HUD/Reshuffle/Box/Help.text = (
+			"Shuffle your hand into your deck and draw two new cards."
+			if held > 0 else "Shuffle your deck before you draw two new cards.")
+		$HUD/Reshuffle/Box/Buttons/No.text = "Keep my hand" if held > 0 else "Just draw"
+		$HUD/Reshuffle.show()
+		$HUD/Reshuffle/Box/Buttons/Yes.grab_focus()
+	else:
+		_my_turn = true
+		_update_hover(get_global_mouse_position())
+	var action: Dictionary = await action_chosen
+	_my_turn = false
+	$HUD/Reshuffle.hide()
+	_set_hovered(null)
+	return action
+
+
+func _choose_reshuffle(reshuffle: bool) -> void:
+	action_chosen.emit({"type": "reshuffle", "player": "you", "reshuffle": reshuffle})
+
+
+func _play(view: CardView) -> void:
+	_held = null
+	action_chosen.emit({"type": "play", "player": "you", "card_id": view.card.id})
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not _my_turn:
+		return
+	if event is InputEventMouseMotion:
+		if _held:
+			_held.position = event.position + _grab_offset
+			_held.rotation = clampf(event.relative.x * 0.01, -0.15, 0.15)
+		else:
+			_update_hover(event.position)
+	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_update_hover(event.position)
+			if _hovered and event.double_click:
+				_play(_hovered)
+			elif _hovered:
+				_pick_up(_hovered, event.position)
+		elif _held:
+			_release(event.position)
+	elif event is InputEventKey and event.pressed and not event.echo:
+		var index: int = event.keycode - KEY_1
+		if index >= 0 and index < _hands.you.size():
+			_play(_hands.you[index])
+
+
+func _pick_up(view: CardView, at: Vector2) -> void:
+	_held = view
+	_press_position = at
+	view.stop()
+	view.move_to_front()
+	_grab_offset = view.position - at
+
+
+func _release(at: Vector2) -> void:
+	var view := _held
+	_held = null
+	var dragged := at.distance_to(_press_position) > DRAG_THRESHOLD
+	if dragged and at.distance_to(_ring.position) < DROP_RADIUS:
+		_play(view)
+	else:
+		_arrange_hand("you")
+		_update_hover(at)
+
+
+func _update_hover(at: Vector2) -> void:
+	for view: CardView in _hands.you:
+		if view.contains(at):
+			_set_hovered(view)
+			return
+	_set_hovered(null)
+
+
+func _set_hovered(view: CardView) -> void:
+	if view == _hovered:
+		return
+	_hovered = view
+	if _my_turn:
+		_arrange_hand("you", 0.15)
+	$HUD/CardName.text = _card_title(view.card) if view else ""
+	$HUD/CardHelp.text = _card_help(view.card) if view else ""
+	_ring.preview_sum = Rules.sum_after(view.card, state) if view else -1
+
+
+func _card_title(card: Dictionary) -> String:
+	return card.house.to_upper() + " " + card.name.to_upper()
+
+
+func _card_help(card: Dictionary) -> String:
+	var after := Rules.sum_after(card, state)
+	var last: int = maxi(state.last_number, 0)
+	var limit_hit := "Hedwig draws 2." if bot_count == 1 else "The others draw 2 each."
+	var text := ""
+	match card.name:
+		"hallows":
+			return "Hits the limit at once. " + limit_hit
+		"echo":
+			return "Doubles the next number played."
+		"swap":
+			return "Your other card goes under your deck and you draw two new ones."
+		"shield":
+			if state.multiplier > 1:
+				return "Cancels the active Echo."
+			if state.undoable_mirror >= 0:
+				return "Takes back the last Mirror: -%d." % state.undoable_mirror
+			return "Nothing to cancel. The turn passes and the sum stays."
+		"mirror":
+			text = "Adds the last number again: +%d." % last
+		_:
+			text = "Adds %d." % (card.value * state.multiplier)
+	if after > state.limit:
+		text += "\nThis busts: you draw %d." % (last if card.name == "mirror" else card.value)
+	elif after == state.limit:
+		text += "\nHits the limit! " + limit_hit
+	return text
+
+
+# --- Showing events ----------------------------------------------------------
+
+func _show_event(event: Dictionary) -> void:
+	match event.type:
+		"played":
+			await _show_played(event)
+		"shielded":
+			await _show_shielded(event)
+		"swapped":
+			await _show_swapped(event)
+		"sum":
+			await _show_sum(event)
+		"bust":
+			await _show_bust(event)
+		"limit_hit":
+			await _show_limit_hit(event)
+		"penalty":
+			await _show_penalty(event)
+		"reshuffled":
+			await _show_reshuffled(event)
+		"drew":
+			await _show_drew(event)
+		"round_started":
+			await _show_round_started(event)
+		"finished":
+			await _show_finished(event)
+
+
+func _show_played(event: Dictionary) -> void:
+	var hand: Array = _hands[event.player]
+	var index := hand.find_custom(
+		func(held: CardView) -> bool: return held.card.id == event.card.id)
+	var view: CardView = hand.pop_at(index)
+	_change_count(event.player, -1)
+	view.flip(true)
+	var to_pile := _put_on_pile(view)
+	_arrange_hand(event.player)
+	_last_house = event.card.house
+	_set_house(_last_house)
+	await to_pile.finished
+	if event.card.type == "special":
+		await _show_special(event.card)
+
+
+func _put_on_pile(view: CardView) -> Tween:
+	_pile.append(view)
+	view.move_to_front()
+	var offset := Vector2(randf_range(-14, 14), randf_range(-10, 10))
+	return view.move_to(_ring.position + offset, PILE_SCALE, randf_range(-0.16, 0.16), 0.38)
+
+
+func _show_special(card: Dictionary) -> void:
+	match card.name:
+		"echo":
+			_ring.ripple(3)
+			await _flash_icon("echo", 1.0)
+		"mirror":
+			await _show_mirror_copy()
+		"hallows":
+			var shade := create_tween()
+			shade.tween_property($HUD/Shade, "modulate:a", 0.75, 0.3)
+			await _flash_icon("hallows", 1.5, 0.8)
+			create_tween().tween_property($HUD/Shade, "modulate:a", 0.0, 0.3)
+		_:
+			await _flash_icon(card.name, 1.0)
+
+
+func _flash_icon(icon: String, size: float, hold := 0.25) -> void:
+	var sprite: Sprite2D = $HUD/Icon
+	sprite.texture = load("res://assets/icons/%s.png" % icon)
+	sprite.scale = Vector2.ONE * size * 0.3
+	var tween := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(sprite, "scale", Vector2.ONE * size * 0.7, 0.3)
+	tween.parallel().tween_property(sprite, "modulate:a", 1.0, 0.15)
+	tween.tween_interval(hold)
+	tween.tween_property(sprite, "modulate:a", 0.0, 0.2)
+	await tween.finished
+
+
+## A reversed copy of the last number swings out from the pile and back in.
+func _show_mirror_copy() -> void:
+	var source: CardView = null
+	for view in _pile:
+		if view.card.type == "number":
+			source = view
+	if source == null:
+		await _flash_icon("mirror", 1.0)
+		return
+	var copy: CardView = CARD_VIEW.instantiate()
+	$Table/Effects.add_child(copy)
+	copy.setup(source.card, true)
+	copy.position = _ring.position
+	copy.scale = Vector2.ONE * PILE_SCALE
+	copy.modulate = Color(1.4, 1.4, 1.4, 0.9)
+	var tween := create_tween().set_trans(Tween.TRANS_SINE)
+	tween.tween_property(copy, "position:x", _ring.position.x + 200, 0.3)
+	tween.parallel().tween_property(copy, "scale:x", -PILE_SCALE, 0.3)
+	tween.tween_interval(0.25)
+	tween.tween_property(copy, "position:x", _ring.position.x, 0.25)
+	tween.parallel().tween_property(copy, "modulate:a", 0.0, 0.25)
+	await tween.finished
+	copy.queue_free()
+
+
+func _show_shielded(event: Dictionary) -> void:
+	if event.cancelled == "mirror":
+		$HUD/ToGo.text = "Mirror taken back"
+	elif event.cancelled == "echo":
+		$HUD/ToGo.text = "Echo cancelled"
+	else:
+		return
+	await _wait(0.3)
+
+
+func _show_swapped(event: Dictionary) -> void:
+	var player: String = event.player
+	var deck: DeckPile = _seats[player].deck
+	var old: CardView = _hands[player].pop_back()
+	var new := _new_card(event.from_deck, deck.position, deck.card_scale)
+	_hands[player].append(new)
+	old.flip(false)
+	new.flip(player == "you")
+	_arrange_hand(player, 0.5)
+	await old.move_to(deck.position, deck.card_scale, 0.0, 0.5).finished
+	old.queue_free()
+
+
+func _show_sum(event: Dictionary) -> void:
+	var changed: bool = event.sum != _sum
+	_ring.set_sum(mini(event.sum, state.limit), Palette.HOUSES[_last_house])
+	_set_multiplier(event.multiplier)
+	if changed:
+		create_tween().tween_method(_set_sum_text, _sum, event.sum, 0.4)
+		_pop($HUD/Sum)
+	_sum = event.sum
+	_update_to_go()
+	await _wait(0.5 if changed else 0.15)
+
+
+func _show_bust(event: Dictionary) -> void:
+	_ring.bust = true
+	_shake()
+	await _banner.announce("Bust!", "%s went over %d" % [NAMES[event.player], state.limit], Palette.BUST)
+
+
+func _show_limit_hit(event: Dictionary) -> void:
+	_burst(Palette.HOUSES[_last_house])
+	var others: Array = state.players.filter(func(player: Dictionary) -> bool:
+		return player.id != event.player and not Rules.is_finished(player))
+	var detail := "Everyone else draws 2 cards"
+	if others.size() == 1:
+		detail = "You draw 2 cards" if others[0].id == "you" else "%s draws 2 cards" % NAMES[others[0].id]
+	await _banner.announce("%d!" % state.limit, detail, Palette.HOUSES[_last_house])
+
+
+func _show_finished(event: Dictionary) -> void:
+	var seat: Seat = _seats[event.player]
+	seat.show_place(event.place)
+	if state.phase == "over":
+		return
+	var is_you: bool = event.player == "you"
+	await _banner.announce(
+		ordinal(event.place) + " place!",
+		"%s out of cards" % ("You are" if is_you else NAMES[event.player] + " is"),
+		Palette.LIGHT)
+	$HUD/Skip.visible = is_you or $HUD/Skip.visible
+
+
+func _show_penalty(event: Dictionary) -> void:
+	var deck: DeckPile = _seats[event.player].deck
+	for i in event.count:
+		var view := _new_card({}, _leftover.position, _leftover.card_scale)
+		_leftover.count = maxi(_leftover.count - 1, 0)
+		var tween := view.move_to(deck.position, deck.card_scale, 0.0, 0.4)
+		tween.finished.connect(func() -> void:
+			view.queue_free()
+			_change_count(event.player, 1))
+		await _wait(0.1)
+
+
+func _show_reshuffled(event: Dictionary) -> void:
+	var player: String = event.player
+	var deck: DeckPile = _seats[player].deck
+	for view: CardView in _hands[player]:
+		view.flip(false)
+		view.move_to(deck.position, deck.card_scale).finished.connect(view.queue_free)
+	_hands[player].clear()
+	await _wait(0.4)
+	_update_count(player)
+	var tween := create_tween()
+	for angle: float in [0.12, -0.12, 0.08, 0.0]:
+		tween.tween_property(deck, "rotation", angle, 0.08)
+	await tween.finished
+
+
+func _show_drew(event: Dictionary) -> void:
+	var player: String = event.player
+	var deck: DeckPile = _seats[player].deck
+	for card in event.cards:
+		var view := _new_card(card, deck.position, deck.card_scale)
+		_hands[player].append(view)
+		view.flip(player == "you")
+		_arrange_hand(player)
+		_update_count(player)
+		await _wait(0.18)
+	await _wait(0.15)
+
+
+func _show_round_started(event: Dictionary) -> void:
+	for view in _pile:
+		view.flip(false, 0.2)
+		view.move_to(_leftover.position, _leftover.card_scale).finished.connect(view.queue_free)
+	if not _pile.is_empty():
+		await _wait(0.4)
+	_pile.clear()
+	_leftover.count = state.leftover.size()
+	_ring.clear()
+	_set_multiplier(1)
+	_sum = event.sum
+	_set_sum_text(_sum)
+	_update_to_go()
+	$HUD/Round.text = "Round %d" % event.round
+	if event.card.is_empty():
+		return
+	var view := _new_card(event.card, _leftover.position, _leftover.card_scale)
+	view.flip(true)
+	_last_house = event.card.house
+	_set_house(_last_house)
+	await _put_on_pile(view).finished
+	_ring.set_sum(_sum, Palette.HOUSES[_last_house])
+
+
+func _show_end() -> void:
+	$HUD/Skip.hide()
+	var your_place: int = state.rankings.find("you") + 1
+	$HUD/End/Box/Title.text = (
+		"You Win!" if your_place == 1
+		else "Hedwig Wins" if bot_count == 1
+		else "You Came " + ordinal(your_place))
+	for i in state.rankings.size():
+		_add_place(i + 1, state.rankings[i])
+	create_tween().tween_property($HUD/Shade, "modulate:a", 0.7, 0.4)
+	$HUD/End.show()
+	$HUD/End/Box/Buttons/Again.grab_focus()
+
+
+func _add_place(place: int, id: String) -> void:
+	var player: Dictionary = state.players[
+		state.players.find_custom(func(other: Dictionary) -> bool: return other.id == id)]
+	var left: int = player.hand.size() + player.deck.size()
+	var place_label := Label.new()
+	place_label.text = ordinal(place)
+	var icon := TextureRect.new()
+	icon.texture = load("res://assets/icons/%s.png" % id)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.custom_minimum_size = Vector2(56, 56)
+	var name_label := Label.new()
+	name_label.text = NAMES[id]
+	var left_label := Label.new()
+	left_label.text = "" if left == 0 else "%d card%s left" % [left, "" if left == 1 else "s"]
+	left_label.modulate.a = 0.7
+	for control: Control in [place_label, icon, name_label, left_label]:
+		control.modulate = Color(control.modulate, 1.0 if id == "you" else 0.75)
+		$HUD/End/Box/Places.add_child(control)
+
+
+# --- Helpers -----------------------------------------------------------------
+
+func _new_card(card: Dictionary, at: Vector2, size: float) -> CardView:
+	var view: CardView = CARD_VIEW.instantiate()
+	_cards.add_child(view)
+	view.setup(card, false)
+	view.position = at
+	view.scale = Vector2.ONE * size
+	return view
+
+
+func _arrange_hand(player: String, time := 0.35) -> void:
+	var hand: Array = _hands[player]
+	var seat: Seat = _seats[player]
+	for i in hand.size():
+		var side: float = i - (hand.size() - 1) / 2.0
+		var target := seat.hand.position + Vector2(side * seat.hand_spacing, 0)
+		var size := seat.hand_scale
+		if hand[i] == _hovered and _my_turn:
+			target.y -= 26
+			size *= 1.06
+		hand[i].move_to(target, size, side * 0.05, time)
+
+
+func _change_count(player: String, change: int) -> void:
+	_card_counts[player] += change
+	_update_count(player)
+
+
+func _update_count(player: String) -> void:
+	var total: int = _card_counts[player]
+	_seats[player].show_count(total, maxi(total - _hands[player].size(), 0))
+
+
+func _set_house(house: String) -> void:
+	for id: String in _seats:
+		_seats[id].set_house(house)
+
+
+func _set_multiplier(value: int) -> void:
+	var label: Label = $HUD/Multiplier
+	label.text = "×%d" % value
+	label.visible = value > 1
+	if value > _multiplier:
+		_pop(label)
+	_multiplier = value
+
+
+func _set_sum_text(value: int) -> void:
+	$HUD/Sum.text = str(value)
+	$HUD/Sum.modulate = Palette.BUST if value > state.limit else Color.WHITE
+
+
+func _update_to_go() -> void:
+	var to_go: int = state.limit - _sum
+	$HUD/ToGo.text = (
+		"%d to go" % to_go if to_go > 0 else "Limit!" if to_go == 0 else "%d over" % -to_go)
+
+
+func _pop(control: Control) -> void:
+	control.scale = Vector2.ONE * 1.25
+	create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT) \
+		.tween_property(control, "scale", Vector2.ONE, 0.35)
+
+
+func _shake() -> void:
+	var tween := create_tween()
+	for i in 8:
+		var strength := 22.0 * (1.0 - i / 8.0)
+		var offset := Vector2(randf_range(-1, 1), randf_range(-1, 1)) * strength
+		tween.tween_property(_table, "position", offset, 0.045)
+	tween.tween_property(_table, "position", Vector2.ZERO, 0.05)
+
+
+func _burst(color: Color) -> void:
+	var particles := CPUParticles2D.new()
+	particles.position = _ring.position
+	particles.one_shot = true
+	particles.explosiveness = 0.95
+	particles.amount = 70
+	particles.lifetime = 1.1
+	particles.spread = 180.0
+	particles.gravity = Vector2(0, 500)
+	particles.initial_velocity_min = 350.0
+	particles.initial_velocity_max = 850.0
+	particles.scale_amount_min = 5.0
+	particles.scale_amount_max = 13.0
+	particles.color = color.lightened(0.15)
+	$Table/Effects.add_child(particles)
+	particles.finished.connect(particles.queue_free)
+	particles.emitting = true
+
+
+func _wait(seconds: float) -> Signal:
+	return get_tree().create_timer(seconds).timeout

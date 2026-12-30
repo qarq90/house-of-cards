@@ -1,0 +1,88 @@
+# House of Cards rules
+
+The game rules on their own: no graphics, timers or input, and no dependencies.
+Any front end can use them, and the tests double as a spec for a port to
+another language.
+
+Run the tests with `npm test` (needs Node 22 or newer).
+
+```js
+import { createGame, legalActions, applyAction } from "./src/index.js";
+
+let state = createGame({ players: ["me", "hedwig"], limit: 21, seed: 7 });
+const { state: next, events } = applyAction(state, legalActions(state)[0]);
+```
+
+`state` is plain JSON and holds every card, so a front end must hide the other
+players' hands and decks itself. `events` lists what happened, in order, for
+animations. The same seed and moves always replay the same game.
+
+## Specials
+
+Highest priority first. All are worth 0 themselves.
+
+| Special | Effect |
+| --- | --- |
+| Hallows | Hits the limit at once. Nothing cancels it. |
+| Shield | Cancels every active Echo. With none active, takes back a Mirror played immediately before it. Otherwise does nothing. |
+| Mirror | Adds the last number again, as printed. Copies the starting card if it is a number and none has been played yet. Uses up any active Echo without being doubled. |
+| Echo | Doubles the next number. Echoes stack: x2, x4, x8. |
+| Swap | Trades your other hand card for the top of your deck. The old card goes under the deck, so you end up holding two new cards. |
+
+Echo stays active through a Swap, and ends with the round.
+
+## Rounds
+
+- A special starting card counts as 0 and does nothing.
+- Exact limit or Hallows: the others draw 2, and that player may reshuffle.
+- Bust: draw the printed number of the card (for Mirror, the number it copied),
+  then you may reshuffle.
+- Whoever hit the limit, busted or played Hallows starts the next round. If that
+  was their last card, the next player clockwise starts.
+- The house effect is left out.
+- Play goes on for 2nd and 3rd place until one player is left.
+- Default limits are 21, 23 and 31 for 2, 3 and 4 players, with 10 cards each.
+
+## Filled-in gaps
+
+The written rules don't cover these, so they are open to change:
+
+- After playing, you draw back up to two cards. This matters when you were down
+  to one card and then received penalty cards.
+- Penalty cards go to the bottom of your deck.
+- If the leftover deck runs out, draws continue into the finished round's
+  discards. If those run out too, the round starts at 0.
+
+## Differences from the web game
+
+- The web game replaces the leftover deck with the round's discards after every
+  exact hit or bust, so the rest of the leftover deck disappears. Here all 100
+  cards stay in play.
+- In the web game a Mirror bust has no penalty, Shield blocks the next Mirror
+  instead of taking back the last one, and Echoes don't stack.
+- In the web game Hallows passes the start to the next player and gives no
+  reshuffle.
+
+## Bot
+
+`chooseAction(state)` plays a turn following `misc/bot_choices_*.md`. It only
+looks at its own hand, the sum and the cards on the table. Where the tables are
+silent it uses the priority order above, with these additions:
+
+- It never plays a Mirror that busts when the other card is safe. If both cards
+  bust, it takes the smaller penalty.
+- It keeps Hallows and Mirror while a number is safe to play.
+- When allowed to reshuffle, it does so only if its hand is all numbers.
+
+Measure game length with
+`node scripts/measure.js <players> <limit> <cards each> [games] [random seats]`.
+Median turns over 300 bot games, 10 cards each:
+
+| Players | Limit | Until someone wins | Until one player is left |
+| --- | --- | --- | --- |
+| 2 | 19 | 36 | 36 |
+| 2 | 21 | 31 | 31 |
+| 3 | 21 | 66 | 112 |
+| 3 | 23 | 57 | 85 |
+| 4 | 27 | 82 | 151 |
+| 4 | 31 | 69 | 111 |

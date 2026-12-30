@@ -1,0 +1,488 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://match/match.gd" id="1"]
+[ext_resource type="Script" path="res://match/seat.gd" id="2"]
+[ext_resource type="Script" path="res://match/limit_ring.gd" id="3"]
+[ext_resource type="Script" path="res://match/deck_pile.gd" id="4"]
+[ext_resource type="Script" path="res://match/banner.gd" id="5"]
+[ext_resource type="Theme" path="res://match/theme.tres" id="6"]
+[ext_resource type="FontFile" path="res://assets/fonts/harry_p.ttf" id="7"]
+
+[sub_resource type="StyleBoxFlat" id="panel"]
+bg_color = Color(0.114, 0.114, 0.122, 0.97)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+content_margin_left = 56.0
+content_margin_right = 56.0
+content_margin_top = 36.0
+content_margin_bottom = 40.0
+shadow_color = Color(0, 0, 0, 0.45)
+shadow_size = 40
+
+[node name="Match" type="Node2D"]
+script = ExtResource("1")
+
+[node name="Table" type="Node2D" parent="."]
+
+[node name="Seats" type="Node2D" parent="Table"]
+
+[node name="You" type="Node2D" parent="Table/Seats"]
+visible = false
+script = ExtResource("2")
+corner = Vector2(1, 1)
+hand_scale = 0.38
+hand_spacing = 214.0
+
+[node name="Icon" type="Sprite2D" parent="Table/Seats/You"]
+self_modulate = Color(0.114, 0.114, 0.122, 1)
+position = Vector2(1808, 968)
+scale = Vector2(0.28, 0.28)
+
+[node name="Name" type="Label" parent="Table/Seats/You"]
+offset_left = 1174.0
+offset_top = 968.0
+offset_right = 1494.0
+offset_bottom = 1010.0
+theme = ExtResource("6")
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 2
+
+[node name="Count" type="Label" parent="Table/Seats/You"]
+offset_left = 1174.0
+offset_top = 1014.0
+offset_right = 1494.0
+offset_bottom = 1050.0
+theme = ExtResource("6")
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 2
+
+[node name="Place" type="Label" parent="Table/Seats/You"]
+offset_left = 820.0
+offset_top = 852.0
+offset_right = 1120.0
+offset_bottom = 992.0
+theme = ExtResource("6")
+pivot_offset = Vector2(150, 70)
+theme_override_fonts/font = ExtResource("7")
+theme_override_font_sizes/font_size = 96
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Hand" type="Marker2D" parent="Table/Seats/You"]
+position = Vector2(970, 922)
+
+[node name="Deck" type="Node2D" parent="Table/Seats/You"]
+position = Vector2(1254, 908)
+script = ExtResource("4")
+card_scale = 0.24
+
+[node name="Duel" type="Node2D" parent="Table/Seats"]
+visible = false
+script = ExtResource("2")
+corner = Vector2(0, 0)
+hand_scale = 0.27
+hand_spacing = 150.0
+
+[node name="Icon" type="Sprite2D" parent="Table/Seats/Duel"]
+self_modulate = Color(0.114, 0.114, 0.122, 1)
+position = Vector2(122, 122)
+scale = Vector2(0.34, 0.34)
+
+[node name="Name" type="Label" parent="Table/Seats/Duel"]
+offset_left = 466.0
+offset_top = 28.0
+offset_right = 786.0
+offset_bottom = 70.0
+theme = ExtResource("6")
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 0
+
+[node name="Count" type="Label" parent="Table/Seats/Duel"]
+offset_left = 466.0
+offset_top = 74.0
+offset_right = 786.0
+offset_bottom = 110.0
+theme = ExtResource("6")
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 0
+
+[node name="Place" type="Label" parent="Table/Seats/Duel"]
+offset_left = 810.0
+offset_top = 42.0
+offset_right = 1110.0
+offset_bottom = 182.0
+theme = ExtResource("6")
+pivot_offset = Vector2(150, 70)
+theme_override_fonts/font = ExtResource("7")
+theme_override_font_sizes/font_size = 96
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Hand" type="Marker2D" parent="Table/Seats/Duel"]
+position = Vector2(960, 112)
+
+[node name="Deck" type="Node2D" parent="Table/Seats/Duel"]
+position = Vector2(1240, 116)
+script = ExtResource("4")
+card_scale = 0.24
+
+[node name="TopLeft" type="Node2D" parent="Table/Seats"]
+visible = false
+script = ExtResource("2")
+corner = Vector2(0, 0)
+hand_scale = 0.2
+hand_spacing = 110.0
+
+[node name="Icon" type="Sprite2D" parent="Table/Seats/TopLeft"]
+self_modulate = Color(0.114, 0.114, 0.122, 1)
+position = Vector2(122, 122)
+scale = Vector2(0.34, 0.34)
+
+[node name="Name" type="Label" parent="Table/Seats/TopLeft"]
+offset_left = 466.0
+offset_top = 28.0
+offset_right = 786.0
+offset_bottom = 70.0
+theme = ExtResource("6")
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 0
+
+[node name="Count" type="Label" parent="Table/Seats/TopLeft"]
+offset_left = 466.0
+offset_top = 74.0
+offset_right = 786.0
+offset_bottom = 110.0
+theme = ExtResource("6")
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 0
+
+[node name="Place" type="Label" parent="Table/Seats/TopLeft"]
+offset_left = 395.0
+offset_top = 126.0
+offset_right = 695.0
+offset_bottom = 266.0
+theme = ExtResource("6")
+pivot_offset = Vector2(150, 70)
+theme_override_fonts/font = ExtResource("7")
+theme_override_font_sizes/font_size = 96
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Hand" type="Marker2D" parent="Table/Seats/TopLeft"]
+position = Vector2(545, 196)
+
+[node name="Deck" type="Node2D" parent="Table/Seats/TopLeft"]
+position = Vector2(720, 196)
+script = ExtResource("4")
+card_scale = 0.2
+
+[node name="TopRight" type="Node2D" parent="Table/Seats"]
+visible = false
+script = ExtResource("2")
+corner = Vector2(1, 0)
+hand_scale = 0.2
+hand_spacing = 110.0
+
+[node name="Icon" type="Sprite2D" parent="Table/Seats/TopRight"]
+self_modulate = Color(0.114, 0.114, 0.122, 1)
+position = Vector2(1798, 122)
+scale = Vector2(0.34, 0.34)
+
+[node name="Name" type="Label" parent="Table/Seats/TopRight"]
+offset_left = 1134.0
+offset_top = 28.0
+offset_right = 1454.0
+offset_bottom = 70.0
+theme = ExtResource("6")
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 2
+
+[node name="Count" type="Label" parent="Table/Seats/TopRight"]
+offset_left = 1134.0
+offset_top = 74.0
+offset_right = 1454.0
+offset_bottom = 110.0
+theme = ExtResource("6")
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 2
+
+[node name="Place" type="Label" parent="Table/Seats/TopRight"]
+offset_left = 1225.0
+offset_top = 126.0
+offset_right = 1525.0
+offset_bottom = 266.0
+theme = ExtResource("6")
+pivot_offset = Vector2(150, 70)
+theme_override_fonts/font = ExtResource("7")
+theme_override_font_sizes/font_size = 96
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Hand" type="Marker2D" parent="Table/Seats/TopRight"]
+position = Vector2(1375, 196)
+
+[node name="Deck" type="Node2D" parent="Table/Seats/TopRight"]
+position = Vector2(1200, 196)
+script = ExtResource("4")
+card_scale = 0.2
+
+[node name="BottomLeft" type="Node2D" parent="Table/Seats"]
+visible = false
+script = ExtResource("2")
+corner = Vector2(0, 1)
+hand_scale = 0.2
+hand_spacing = 110.0
+
+[node name="Icon" type="Sprite2D" parent="Table/Seats/BottomLeft"]
+self_modulate = Color(0.114, 0.114, 0.122, 1)
+position = Vector2(122, 958)
+scale = Vector2(0.34, 0.34)
+
+[node name="Name" type="Label" parent="Table/Seats/BottomLeft"]
+offset_left = 466.0
+offset_top = 968.0
+offset_right = 786.0
+offset_bottom = 1010.0
+theme = ExtResource("6")
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 0
+
+[node name="Count" type="Label" parent="Table/Seats/BottomLeft"]
+offset_left = 466.0
+offset_top = 1014.0
+offset_right = 786.0
+offset_bottom = 1050.0
+theme = ExtResource("6")
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 0
+
+[node name="Place" type="Label" parent="Table/Seats/BottomLeft"]
+offset_left = 372.0
+offset_top = 780.0
+offset_right = 672.0
+offset_bottom = 920.0
+theme = ExtResource("6")
+pivot_offset = Vector2(150, 70)
+theme_override_fonts/font = ExtResource("7")
+theme_override_font_sizes/font_size = 96
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Hand" type="Marker2D" parent="Table/Seats/BottomLeft"]
+position = Vector2(522, 850)
+
+[node name="Deck" type="Node2D" parent="Table/Seats/BottomLeft"]
+position = Vector2(680, 850)
+script = ExtResource("4")
+card_scale = 0.18
+
+[node name="Ring" type="Node2D" parent="Table"]
+position = Vector2(960, 496)
+script = ExtResource("3")
+
+[node name="Leftover" type="Node2D" parent="Table"]
+position = Vector2(470, 496)
+script = ExtResource("4")
+card_scale = 0.34
+caption = "left over"
+
+[node name="Cards" type="Node2D" parent="Table"]
+
+[node name="Effects" type="Node2D" parent="Table"]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+
+[node name="Round" type="Label" parent="HUD"]
+offset_left = 350.0
+offset_top = 300.0
+offset_right = 590.0
+offset_bottom = 340.0
+theme = ExtResource("6")
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+
+[node name="Sum" type="Label" parent="HUD"]
+offset_left = 1270.0
+offset_top = 360.0
+offset_right = 1540.0
+offset_bottom = 590.0
+pivot_offset = Vector2(135, 115)
+theme = ExtResource("6")
+theme_override_font_sizes/font_size = 190
+text = "0"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Limit" type="Label" parent="HUD"]
+offset_left = 1556.0
+offset_top = 482.0
+offset_right = 1760.0
+offset_bottom = 552.0
+theme = ExtResource("6")
+theme_override_font_sizes/font_size = 54
+
+[node name="ToGo" type="Label" parent="HUD"]
+offset_left = 1562.0
+offset_top = 556.0
+offset_right = 1860.0
+offset_bottom = 596.0
+theme = ExtResource("6")
+theme_override_font_sizes/font_size = 28
+
+[node name="Multiplier" type="Label" parent="HUD"]
+visible = false
+offset_left = 1556.0
+offset_top = 370.0
+offset_right = 1716.0
+offset_bottom = 470.0
+pivot_offset = Vector2(60, 50)
+theme = ExtResource("6")
+theme_override_font_sizes/font_size = 76
+vertical_alignment = 1
+
+[node name="CardName" type="Label" parent="HUD"]
+offset_left = 1300.0
+offset_top = 652.0
+offset_right = 1800.0
+offset_bottom = 696.0
+theme = ExtResource("6")
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 0
+
+[node name="CardHelp" type="Label" parent="HUD"]
+offset_left = 1300.0
+offset_top = 698.0
+offset_right = 1740.0
+offset_bottom = 828.0
+theme = ExtResource("6")
+theme_override_font_sizes/font_size = 23
+autowrap_mode = 3
+
+[node name="Shade" type="ColorRect" parent="HUD"]
+modulate = Color(1, 1, 1, 0)
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Icon" type="Sprite2D" parent="HUD"]
+modulate = Color(1, 1, 1, 0)
+position = Vector2(960, 496)
+
+[node name="Banner" type="Node2D" parent="HUD"]
+position = Vector2(960, 496)
+rotation = -0.14
+script = ExtResource("5")
+
+[node name="Band" type="Polygon2D" parent="HUD/Banner"]
+polygon = PackedVector2Array(-1300, -120, 1300, -120, 1300, 120, -1300, 120)
+
+[node name="Title" type="Label" parent="HUD/Banner"]
+offset_left = -900.0
+offset_top = -116.0
+offset_right = 900.0
+offset_bottom = 34.0
+theme = ExtResource("6")
+theme_override_fonts/font = ExtResource("7")
+theme_override_font_sizes/font_size = 170
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Detail" type="Label" parent="HUD/Banner"]
+offset_left = -900.0
+offset_top = 40.0
+offset_right = 900.0
+offset_bottom = 90.0
+theme = ExtResource("6")
+theme_override_font_sizes/font_size = 32
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Reshuffle" type="PanelContainer" parent="HUD"]
+visible = false
+offset_left = 560.0
+offset_top = 370.0
+offset_right = 1360.0
+offset_bottom = 620.0
+theme = ExtResource("6")
+theme_override_styles/panel = SubResource("panel")
+
+[node name="Box" type="VBoxContainer" parent="HUD/Reshuffle"]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="Title" type="Label" parent="HUD/Reshuffle/Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 38
+text = "Reshuffle your cards?"
+horizontal_alignment = 1
+
+[node name="Help" type="Label" parent="HUD/Reshuffle/Box"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="HUD/Reshuffle/Box"]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="Yes" type="Button" parent="HUD/Reshuffle/Box/Buttons"]
+layout_mode = 2
+text = "Reshuffle"
+
+[node name="No" type="Button" parent="HUD/Reshuffle/Box/Buttons"]
+layout_mode = 2
+text = "Keep my hand"
+
+[node name="Skip" type="Button" parent="HUD"]
+visible = false
+offset_left = 830.0
+offset_top = 1000.0
+offset_right = 1110.0
+offset_bottom = 1060.0
+theme = ExtResource("6")
+text = "Skip to results"
+
+[node name="End" type="PanelContainer" parent="HUD"]
+visible = false
+offset_left = 560.0
+offset_top = 200.0
+offset_right = 1360.0
+offset_bottom = 420.0
+theme = ExtResource("6")
+theme_override_styles/panel = SubResource("panel")
+
+[node name="Box" type="VBoxContainer" parent="HUD/End"]
+layout_mode = 2
+theme_override_constants/separation = 28
+alignment = 1
+
+[node name="Title" type="Label" parent="HUD/End/Box"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("7")
+theme_override_font_sizes/font_size = 120
+horizontal_alignment = 1
+
+[node name="Places" type="GridContainer" parent="HUD/End/Box"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 36
+theme_override_constants/v_separation = 14
+columns = 4
+
+[node name="Buttons" type="HBoxContainer" parent="HUD/End/Box"]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="Again" type="Button" parent="HUD/End/Box/Buttons"]
+layout_mode = 2
+text = "Play again"
+
+[node name="Menu" type="Button" parent="HUD/End/Box/Buttons"]
+layout_mode = 2
+text = "Change players"

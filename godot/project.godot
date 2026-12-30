@@ -1,0 +1,30 @@
+config_version=5
+
+[application]
+
+config/name="House of Cards"
+run/main_scene="res://menu/menu.tscn"
+config/features=PackedStringArray("4.8")
+config/icon="res://assets/icons/gryffindor.png"
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/size/window_width_override=1440
+window/size/window_height_override=810
+window/stretch/mode="canvas_items"
+window/stretch/aspect="keep"
+
+[importer_defaults]
+
+texture={
+"mipmaps/generate": true
+}
+
+[rendering]
+
+environment/defaults/default_clear_color=Color(0.149, 0.149, 0.149, 1)
+textures/canvas_textures/default_texture_filter=2
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
