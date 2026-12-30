@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://sound/sound_button.gd" id="sound"]
 [ext_resource type="Script" path="res://match/match.gd" id="1"]
 [ext_resource type="Script" path="res://match/seat.gd" id="2"]
 [ext_resource type="Script" path="res://match/limit_ring.gd" id="3"]
@@ -486,3 +487,12 @@ text = "Play again"
 [node name="Menu" type="Button" parent="HUD/End/Box/Buttons"]
 layout_mode = 2
 text = "Change players"
+
+[node name="SoundButton" type="Button" parent="HUD"]
+offset_left = 1836.0
+offset_top = 510.0
+offset_right = 1896.0
+offset_bottom = 570.0
+focus_mode = 0
+flat = true
+script = ExtResource("sound")

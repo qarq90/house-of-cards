@@ -30,6 +30,7 @@ func _run() -> void:
 	change_scene_to_file("res://menu/menu.tscn")
 	await create_timer(1.0).timeout
 	await _shot("menu")
+	await _check_mute()
 	await _click(current_scene.get_node("Choices").get_child(_bots - 1) \
 		.get_global_rect().get_center())
 	await process_frame
@@ -68,6 +69,9 @@ func _run() -> void:
 	await _check_play_again(game)
 	print("%d bots, seed %d: %d moves, places: %s, %d failures" % [
 		Match.bot_count, _seed, moves, rankings, _failures])
+	Engine.time_scale = 1.0
+	Sounds._player.free() # still playing the new match
+	await create_timer(0.5).timeout
 	quit(1 if _failures > 0 else 0)
 
 
@@ -78,6 +82,21 @@ func _check_play_again(game: Node) -> void:
 	await process_frame
 	if current_scene == null or current_scene.state.phase == "over":
 		_fail("Play again did not start a new match")
+
+
+func _check_mute() -> void:
+	var before := Sounds.is_muted()
+	await _click(current_scene.get_node("SoundButton").get_global_rect().get_center())
+	if Sounds.is_muted() == before:
+		_fail("the sound button did nothing")
+	await _shot("muted")
+	var key := InputEventKey.new()
+	key.keycode = KEY_M
+	key.pressed = true
+	root.push_input(key)
+	await process_frame
+	if Sounds.is_muted() != before:
+		_fail("the M key did nothing")
 
 
 func _make_move(game: Node, move: int) -> void:

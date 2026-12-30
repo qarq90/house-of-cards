@@ -21,5 +21,6 @@ func _ready() -> void:
 
 
 func _start(bots: int) -> void:
+	Sounds.play("click")
 	Match.bot_count = bots
 	get_tree().change_scene_to_file("res://match/match.tscn")

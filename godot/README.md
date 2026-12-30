@@ -4,14 +4,16 @@ Matches against one to three bots, made with Godot 4.8. Open this folder in Godo
 press F5.
 
 **Controls:** drag a card onto the ring, double-click it, or press 1 or 2. Hover
-over a card to see what it would do.
+over a card to see what it would do. M turns the sound on or off.
 
 | Folder | Contents |
 | --- | --- |
 | `rules/` | The rules and the bot, ported from `../rules`. They know nothing about the scene. |
 | `match/` | The scene. `match.gd` shows the events the rules return and collects your moves. Each player has a seat; move things around in `match.tscn`. |
 | `menu/` | The start screen, where you pick your opponents. |
-| `assets/` | Copies of the card art, icons and font from `../static`. |
+| `sound/` | Playing sounds, and the mute button. |
+| `tools/` | `make-sounds.js` creates every sound in `assets/sounds`. |
+| `assets/` | Copies of the card art, icons and font from `../static`, and the sounds. |
 | `tests/` | Checks to run from this folder, see below. |
 
 ```

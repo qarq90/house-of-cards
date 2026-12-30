@@ -62,6 +62,10 @@ func _ready() -> void:
 	$HUD/Reshuffle/Box/Buttons/No.pressed.connect(_choose_reshuffle.bind(false))
 	$HUD/Skip.pressed.connect(_skip)
 	$HUD/End/Box/Buttons/Again.pressed.connect(get_tree().reload_current_scene)
+	for button: Button in [
+			$HUD/Reshuffle/Box/Buttons/Yes, $HUD/Reshuffle/Box/Buttons/No, $HUD/Skip,
+			$HUD/End/Box/Buttons/Again, $HUD/End/Box/Buttons/Menu]:
+		button.pressed.connect(Sounds.play.bind("click"))
 	$HUD/End/Box/Buttons/Menu.pressed.connect(
 		get_tree().change_scene_to_file.bind("res://menu/menu.tscn"))
 	var line_up: Dictionary = LINE_UPS[bot_count]
@@ -140,6 +144,8 @@ func _ask_you() -> Dictionary:
 		$HUD/Reshuffle/Box/Buttons/Yes.grab_focus()
 	else:
 		_my_turn = true
+		if bot_count > 1:
+			Sounds.play("turn")
 		_update_hover(get_global_mouse_position())
 	var action: Dictionary = await action_chosen
 	_my_turn = false
@@ -183,6 +189,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _pick_up(view: CardView, at: Vector2) -> void:
 	_held = view
+	Sounds.play_card("draw", -8.0)
 	_press_position = at
 	view.stop()
 	view.move_to_front()
@@ -287,11 +294,13 @@ func _show_played(event: Dictionary) -> void:
 	var view: CardView = hand.pop_at(index)
 	_change_count(event.player, -1)
 	view.flip(true)
+	Sounds.play_card("draw", -4.0)
 	var to_pile := _put_on_pile(view)
 	_arrange_hand(event.player)
 	_last_house = event.card.house
 	_set_house(_last_house)
 	await to_pile.finished
+	Sounds.play_card("card")
 	if event.card.type == "special":
 		await _show_special(event.card)
 
@@ -304,6 +313,7 @@ func _put_on_pile(view: CardView) -> Tween:
 
 
 func _show_special(card: Dictionary) -> void:
+	Sounds.play(card.name)
 	match card.name:
 		"echo":
 			_ring.ripple(3)
@@ -386,6 +396,8 @@ func _show_sum(event: Dictionary) -> void:
 	if changed:
 		create_tween().tween_method(_set_sum_text, _sum, event.sum, 0.4)
 		_pop($HUD/Sum)
+		if event.sum < state.limit:
+			Sounds.play_points(event.sum, state.limit)
 	_sum = event.sum
 	_update_to_go()
 	await _wait(0.5 if changed else 0.15)
@@ -393,12 +405,14 @@ func _show_sum(event: Dictionary) -> void:
 
 func _show_bust(event: Dictionary) -> void:
 	_ring.bust = true
+	Sounds.play("bust")
 	_shake()
 	await _banner.announce("Bust!", "%s went over %d" % [NAMES[event.player], state.limit], Palette.BUST)
 
 
 func _show_limit_hit(event: Dictionary) -> void:
 	_burst(Palette.HOUSES[_last_house])
+	Sounds.play("limit")
 	var others: Array = state.players.filter(func(player: Dictionary) -> bool:
 		return player.id != event.player and not Rules.is_finished(player))
 	var detail := "Everyone else draws 2 cards"
@@ -412,6 +426,7 @@ func _show_finished(event: Dictionary) -> void:
 	seat.show_place(event.place)
 	if state.phase == "over":
 		return
+	Sounds.play("place")
 	var is_you: bool = event.player == "you"
 	await _banner.announce(
 		ordinal(event.place) + " place!",
@@ -425,6 +440,7 @@ func _show_penalty(event: Dictionary) -> void:
 	for i in event.count:
 		var view := _new_card({}, _leftover.position, _leftover.card_scale)
 		_leftover.count = maxi(_leftover.count - 1, 0)
+		Sounds.play_card("draw")
 		var tween := view.move_to(deck.position, deck.card_scale, 0.0, 0.4)
 		tween.finished.connect(func() -> void:
 			view.queue_free()
@@ -440,6 +456,7 @@ func _show_reshuffled(event: Dictionary) -> void:
 		view.move_to(deck.position, deck.card_scale).finished.connect(view.queue_free)
 	_hands[player].clear()
 	await _wait(0.4)
+	Sounds.play_card("shuffle")
 	_update_count(player)
 	var tween := create_tween()
 	for angle: float in [0.12, -0.12, 0.08, 0.0]:
@@ -454,6 +471,7 @@ func _show_drew(event: Dictionary) -> void:
 		var view := _new_card(card, deck.position, deck.card_scale)
 		_hands[player].append(view)
 		view.flip(player == "you")
+		Sounds.play_card("draw")
 		_arrange_hand(player)
 		_update_count(player)
 		await _wait(0.18)
@@ -465,6 +483,7 @@ func _show_round_started(event: Dictionary) -> void:
 		view.flip(false, 0.2)
 		view.move_to(_leftover.position, _leftover.card_scale).finished.connect(view.queue_free)
 	if not _pile.is_empty():
+		Sounds.play_card("draw")
 		await _wait(0.4)
 	_pile.clear()
 	_leftover.count = state.leftover.size()
@@ -481,6 +500,7 @@ func _show_round_started(event: Dictionary) -> void:
 	_last_house = event.card.house
 	_set_house(_last_house)
 	await _put_on_pile(view).finished
+	Sounds.play_card("card")
 	_ring.set_sum(_sum, Palette.HOUSES[_last_house])
 
 
@@ -491,6 +511,10 @@ func _show_end() -> void:
 		"You Win!" if your_place == 1
 		else "Hedwig Wins" if bot_count == 1
 		else "You Came " + ordinal(your_place))
+	Sounds.play(
+		"win" if your_place == 1
+		else "lose" if your_place == state.rankings.size()
+		else "place")
 	for i in state.rankings.size():
 		_add_place(i + 1, state.rankings[i])
 	create_tween().tween_property($HUD/Shade, "modulate:a", 0.7, 0.4)

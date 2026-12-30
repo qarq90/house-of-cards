@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://sound/sound_button.gd" id="sound"]
 [ext_resource type="Script" path="res://menu/menu.gd" id="1"]
 [ext_resource type="Theme" path="res://match/theme.tres" id="2"]
 [ext_resource type="FontFile" path="res://assets/fonts/harry_p.ttf" id="3"]
@@ -199,3 +200,13 @@ offset_bottom = -30.0
 theme_override_font_sizes/font_size = 27
 text = "All three"
 horizontal_alignment = 1
+
+[node name="SoundButton" type="Button" parent="."]
+layout_mode = 0
+offset_left = 1836.0
+offset_top = 510.0
+offset_right = 1896.0
+offset_bottom = 570.0
+focus_mode = 0
+flat = true
+script = ExtResource("sound")
