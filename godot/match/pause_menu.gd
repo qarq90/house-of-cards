@@ -7,6 +7,7 @@ signal opened
 
 ## Off once the match is over, when the end panel takes over.
 var enabled := true
+var _pauses := true
 var _focus_before: Control
 
 @onready var _buttons: Array[Node] = $Panel/Box/Buttons.get_children()
@@ -34,11 +35,27 @@ func _ready() -> void:
 		button.focus_neighbor_right = button.get_path()
 
 
+## A match with others goes on while this menu is open.
+func set_up_network() -> void:
+	_pauses = false
+	$Panel/Box/Title.text = "Menu"
+	$Panel/Box/Buttons/Restart.hide()
+	$Panel/Box/Buttons/Leave.text = "Leave game"
+	$Panel/Box/Buttons/Leave.pressed.connect(func() -> void:
+		Room.node.leave()
+		Menu.open_page = "find")
+	var buttons := $Panel/Box/Buttons
+	buttons.get_node("Resume").focus_neighbor_bottom = buttons.get_node("Rules").get_path()
+	buttons.get_node("Resume").focus_next = buttons.get_node("Rules").get_path()
+	buttons.get_node("Rules").focus_neighbor_top = buttons.get_node("Resume").get_path()
+	buttons.get_node("Rules").focus_previous = buttons.get_node("Resume").get_path()
+
+
 func open() -> void:
 	if visible or not enabled:
 		return
 	_focus_before = get_viewport().gui_get_focus_owner()
-	get_tree().paused = true
+	get_tree().paused = _pauses
 	show()
 	$Panel/Box/Buttons/Resume.grab_focus()
 	opened.emit()

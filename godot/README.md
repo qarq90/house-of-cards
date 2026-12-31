@@ -1,20 +1,22 @@
 # House of Cards in Godot
 
-Matches for two to four players, made with Godot 4.8: PvE against bots, PvP with
-people taking turns on one computer, or a simulation where you watch bots play.
+Matches for two to four players, made with Godot 4.8: PvE against bots, PvP
+against others on the same network, or a simulation where you watch bots play.
 Open this folder in Godot and press F5.
 
 **Controls:** click a card, drag it onto the ring, or press 1 or 2. Hover
 over a card to see what it would do. M turns the sound on or off,
-and Esc pauses.
+F11 switches to fullscreen and back, and Esc pauses. Settings in the menu has
+the volumes and the window size.
 
 | Folder | Contents |
 | --- | --- |
 | `rules/` | The rules and the four bots, ported from `../rules`. They know nothing about the scene. |
 | `match/` | The scene. `match.gd` shows the events the rules return and collects your moves. Each player has a seat; move things around in `match.tscn`. |
-| `menu/` | The start screen, where you pick a mode and who plays. `names_setup.gd` asks for names in PvP, and `limit_picker.gd` is the row of limits, shared by every mode. |
+| `menu/` | The start screen, where you pick a mode and who plays. `pvp_menu.gd` has the PvP pages: your name, the games on the network, setting one up and the lobby. `limit_picker.gd` is the row of limits in the other modes. `settings_page.gd` has the sound and display settings, with a `volume_row.gd` for each volume. `display_settings.gd` applies and saves the display ones. `menu_card.gd` draws the buttons and `house_corners.gd` the corners of the screen. |
+| `network/` | PvP. `game_finder.gd` finds the games on the network, and `room.gd` connects the players and passes on their moves. |
 | `how_to_play/` | The rules page, opened from the start screen and the pause menu. `rule_pictures.gd` builds its pictures, and works out their sums with the real rules. |
-| `sound/` | Playing sounds, and the mute button. |
+| `sound/` | Playing sounds, their volumes, and the mute button. A new sound goes in one of the groups in `sounds.gd`. |
 | `tools/` | `make-sounds.js` creates every sound in `assets/sounds`. `make-table-picture.gd` takes the picture of the table for the rules page. |
 | `assets/` | Copies of the card art, icons and font from `../static`, and the sounds. |
 | `tests/` | Checks to run from this folder, see below. |
@@ -29,8 +31,25 @@ every step. After changing a rule, change it in both places and record again wit
 `node ../rules/scripts/record-games.js > tests/recorded_games.json`.
 
 `test_match.gd` plays a whole match with mouse and keyboard input, starting from
-the menu. Give it a mode (`pve`, `pvp` or `simulation`), the number of players
+the menu. Give it a mode (`pve` or `simulation`), the number of players
 and a seed. With an even seed it uses Skip to results.
+
+`test_pvp.gd` is one player in a PvP game. Start it once for the host and once for
+each guest, at the same time and with the same number of players and seed:
+
+```
+godot --headless --script res://tests/test_pvp.gd -- host 2 7
+godot --headless --script res://tests/test_pvp.gd -- guest1 2 7
+```
+
+## PvP on a network
+
+A turn takes at most 10 seconds (`TURN_TIME` in `match.gd`), then a random card is
+played. The player who sets up a game is the host: their computer checks every
+move, and plays on for anyone who leaves. When the host leaves, the match ends.
+It uses UDP ports 47600 to 47603 to find games and 47610 to 47613 to play, and
+Windows Firewall has to let the game through on the host's computer. Raise
+`VERSION` in `room.gd` when the rules change, so that old copies can't join.
 
 ## Windows build
 

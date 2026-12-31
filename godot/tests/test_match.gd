@@ -2,7 +2,7 @@ extends SceneTree
 ## Plays a whole match through the real scene, using mouse, keyboard and buttons,
 ## and checks that the cards on screen agree with the rules after every move.
 ## godot --headless --script res://tests/test_match.gd -- <mode> <players> <seed> [folder]
-## The mode is pve, pvp or simulation, with 2 to 4 players.
+## The mode is pve or simulation, with 2 to 4 players. For PvP see test_pvp.gd.
 ## With a folder it saves screenshots there, which needs a window: no --headless.
 
 const SPEED := 6.0
@@ -36,6 +36,7 @@ func _run() -> void:
 	await create_timer(1.0).timeout
 	await _shot("menu")
 	await _check_mute()
+	await _check_settings()
 	await _check_rules_page()
 	await _start_match()
 	await _check_pause()
@@ -46,9 +47,7 @@ func _run() -> void:
 	var moves := 0
 	while game.state.phase != "over" and moves < MAX_MOVES:
 		await process_frame
-		if game.get_node("HUD/HandOver").visible:
-			await _check_hand_over(game)
-		elif game.get_node("HUD/Reshuffle").visible:
+		if game.get_node("HUD/Reshuffle").visible:
 			await _shot("reshuffle")
 			var wanted: bool = Bot.choose_action(game.state).reshuffle
 			var button: Button = game.get_node(
@@ -99,16 +98,6 @@ func _check_change_players() -> void:
 		_fail("Esc did not go back to the modes")
 
 
-func _check_hand_over(game: Node) -> void:
-	await _shot("hand_over")
-	for id: String in game._hands:
-		if game._hands[id].any(func(view: CardView) -> bool: return view.face_up):
-			_fail("%s's cards can be seen while handing over" % id)
-	await _click(_center(game.get_node("HUD/HandOver/Box/Show")))
-	if game._viewer != Rules.current_player(game.state).id:
-		_fail("the wrong player was handed the screen")
-
-
 func _check_play_again(game: Node) -> void:
 	var button: Button = game.get_node("HUD/End/Box/Buttons/Again")
 	await _click(button.get_global_rect().get_center())
@@ -119,7 +108,7 @@ func _check_play_again(game: Node) -> void:
 
 
 func _start_match() -> void:
-	var tile: String = {"pvp": "PvP", "pve": "PvE", "simulation": "Simulation"}[_mode]
+	var tile: String = {"pve": "PvE", "simulation": "Simulation"}[_mode]
 	await _click(_center(current_scene.get_node("Modes/" + tile)))
 	await process_frame # the row of choices lays itself out
 	await _shot("choices")
@@ -132,59 +121,12 @@ func _start_match() -> void:
 		if choice.get_node("Limit").text != "Limit %d" % limit:
 			_fail("the choice says %s, not %d" % [choice.get_node("Limit").text, limit])
 		await _click(_center(choice))
-		if _mode == "pvp":
-			await _type_names(current_scene.get_node("NamesSetup"))
 		await process_frame
 		await process_frame
 		if current_scene.state.limit != limit:
 			_fail("asked for limit %d, got %d" % [limit, current_scene.state.limit])
 	await process_frame
 	await process_frame
-
-
-## Player 1 is Mimi, 2 has the widest name possible, and the rest leave it empty.
-func _type_names(page: NamesSetup) -> void:
-	await process_frame
-	var muted := Sounds.is_muted()
-	var fields: Array = page._fields
-	if fields.size() != _players:
-		_fail("asked for %d names" % fields.size())
-	for i in 2:
-		await _click(_center(fields[i]))
-		fields[i].clear()
-		await _type("Mimi")
-	if not page.get_node("Start").disabled:
-		_fail("two players can have the same name")
-	await _type("MMMMMMMMMMMM")
-	fields[1].clear()
-	await _type("WWWWWWWWWWWWWWWW")
-	if Sounds.is_muted() != muted:
-		_fail("typing an M turned the sound off")
-	await _shot("names")
-	await _key(KEY_ESCAPE)
-	if page.visible or not current_scene.get_node("Choices").visible:
-		_fail("Esc did not go back from the names")
-	await _click(_center(current_scene.get_node("Choices").get_child(_players - 2)))
-	await process_frame
-	fields = page._fields
-	for i in 2:
-		fields[i].text = ["Mimi", "WWWWWWWWWWWW"][i]
-	await _click(_center(page.get_node("Start")))
-	var expected := ["Mimi", "WWWWWWWWWWWW", "Player 3", "Player 4"]
-	for i in _players:
-		if Match.name_of(Match.players[i]) != expected[i]:
-			_fail("player %d is called %s" % [i + 1, Match.name_of(Match.players[i])])
-
-
-func _type(text: String) -> void:
-	for letter in text:
-		for pressed: bool in [true, false]:
-			var event := InputEventKey.new()
-			event.keycode = OS.find_keycode_from_string(letter.to_upper())
-			event.unicode = letter.unicode_at(0)
-			event.pressed = pressed
-			root.push_input(event)
-		await process_frame
 
 
 ## Checks the usual limit, then picks one that keeps the match short.
@@ -331,8 +273,6 @@ func _check_pause() -> void:
 
 func _check_pause_while_dragging(game: Node, menu: Control) -> void:
 	while not game._my_turn:
-		if game.get_node("HUD/HandOver").visible:
-			await _check_hand_over(game)
 		await process_frame
 	await create_timer(0.5).timeout
 	var card: CardView = game._hands[game._viewer][0]
@@ -369,6 +309,111 @@ func _check_mute() -> void:
 		_fail("the M key did nothing")
 
 
+func _check_settings() -> void:
+	for group: String in Sounds.GROUPS:
+		for sound: String in Sounds.GROUPS[group]:
+			if not ResourceLoader.exists("res://assets/sounds/%s.wav" % sound):
+				_fail("there is no sound called " + sound)
+	var before := Sounds.is_muted()
+	await _click(_center(current_scene.get_node("Modes/Settings")))
+	await process_frame
+	var page: SettingsPage = current_scene.get_node("SettingsPage")
+	await _shot("settings")
+	var row: VolumeRow = page.get_node("Sound/Cards")
+	await _click(_center(row.get_node("Bar"))) # the end of the fifth block
+	if Sounds.volume("cards") != 50 or Sounds.volume("all") != 100:
+		_fail("clicking the middle gives %d%%" % Sounds.volume("cards"))
+	await _key(KEY_LEFT)
+	if Sounds.volume("cards") != 40 or not is_equal_approx(Sounds.gain_of("draw"), 0.16):
+		_fail("the left arrow gives %d%%" % Sounds.volume("cards"))
+	var bar: Rect2 = row.get_node("Bar").get_global_rect()
+	_mouse_move(bar.get_center())
+	_mouse_button(bar.get_center(), true)
+	_mouse_move(bar.position - Vector2(30, 0))
+	await process_frame
+	_mouse_button(bar.position - Vector2(30, 0), false)
+	if Sounds.volume("cards") != 0 or Sounds.gain_of("card") != 0.0 or Sounds.gain_of("click") != 1.0:
+		_fail("dragging to the left does not silence only the cards")
+	_mouse_move(bar.get_center())
+	if Sounds.volume("cards") != 0:
+		_fail("the volume still follows the mouse after letting go")
+	await _key(KEY_DOWN)
+	if root.gui_get_focus_owner() != page.get_node("Sound/Specials"):
+		_fail("the down arrow does not go to the next volume")
+	Sounds._volumes.clear()
+	Sounds.load_settings()
+	if Sounds.volume("cards") != 0 or Sounds.volume("specials") != 100:
+		_fail("the volumes were not saved")
+	await _click(_center(page.get_node("Sound/Switch")))
+	await _shot("settings_off")
+	if Sounds.is_muted() == before or page.get_node("Sound/Switch").button_pressed != before:
+		_fail("the Sound switch did nothing")
+	await _key(KEY_M)
+	if Sounds.is_muted() != before or page.get_node("Sound/Switch").button_pressed == before:
+		_fail("the Sound switch does not follow the M key")
+	await _click(_center(page.get_node("Reset")))
+	if Sounds.volume("cards") != 100 or row.value != 100 or Sounds.is_muted():
+		_fail("Reset did not reset the volumes")
+	await _check_display(page)
+	await _key(KEY_ESCAPE)
+	if page.visible or not current_scene.get_node("Modes").visible:
+		_fail("Esc did not close the settings")
+
+
+## Without a window only the choices are checked, not what the window does.
+func _check_display(page: SettingsPage) -> void:
+	var windowed := DisplayServer.get_name() != "headless"
+	await _click(_center(page.get_node("Tabs/Display")))
+	await process_frame
+	if page.get_node("Sound").visible or not page.get_node("Display").visible:
+		_fail("the Display tab did not open")
+	await _shot("display")
+	var card: ChoiceCard = page.get_node("Display/WindowSize")
+	var usual := DisplaySettings.window_size
+	await _click(_center(card))
+	var next := DisplaySettings.window_size
+	await _wait_for_window()
+	await _shot("window_size")
+	if DisplaySettings.sizes(root).size() > 1 and next == usual:
+		_fail("the window size did not change")
+	if windowed and root.size != next:
+		_fail("the window is %s, not %s" % [root.size, next])
+	await _key(KEY_LEFT)
+	if DisplaySettings.sizes(root).size() > 1 and DisplaySettings.window_size != usual:
+		_fail("the left arrow does not go back a size")
+	await _click(_center(card))
+	await _click(_center(page.get_node("Display/VSync")))
+	await _click(_center(page.get_node("Display/Fullscreen")))
+	await _wait_for_window()
+	await _shot("fullscreen")
+	if not DisplaySettings.fullscreen or DisplaySettings.vsync or not card.disabled:
+		_fail("the display switches did nothing")
+	if windowed and root.mode != Window.MODE_FULLSCREEN:
+		_fail("the window is not fullscreen")
+	DisplaySettings.fullscreen = false
+	DisplaySettings.vsync = true
+	DisplaySettings.window_size = usual
+	DisplaySettings.load_settings()
+	if (not DisplaySettings.fullscreen or DisplaySettings.vsync
+			or DisplaySettings.window_size != next):
+		_fail("the display settings were not saved")
+	await _key(KEY_F11)
+	await _wait_for_window()
+	if DisplaySettings.fullscreen or page.get_node("Display/Fullscreen").button_pressed:
+		_fail("F11 did not leave fullscreen")
+	if windowed and (root.mode != Window.MODE_WINDOWED or root.size != next):
+		_fail("after fullscreen the window is %s, not %s" % [root.size, next])
+	await _click(_center(page.get_node("Reset")))
+	await _wait_for_window()
+	if not DisplaySettings.vsync or DisplaySettings.window_size != DisplaySettings.USUAL_SIZE:
+		_fail("Reset did not reset the display")
+
+
+func _wait_for_window() -> void:
+	if DisplayServer.get_name() != "headless":
+		await create_timer(0.5 * SPEED).timeout
+
+
 func _make_move(game: Node, move: int) -> void:
 	var id: String = Bot.choose_action(game.state).card_id
 	_check_hints(game)
@@ -378,7 +423,22 @@ func _make_move(game: Node, move: int) -> void:
 	var from: Vector2 = game._hands[game._viewer][index].position
 	var before: int = game.state.discard.size()
 	var round_before: int = game.state.round
-	match move % 3:
+	match move % 4:
+		3: # do nothing, and wait for the clock
+			var held: Array = game._hands[game._viewer].map(
+				func(view: CardView) -> String: return view.card.id)
+			await create_timer(4.0).timeout
+			if game.state.discard.size() != before or not game._my_turn:
+				_fail("a card was played long before the time was up")
+			await _shot("clock")
+			while game._my_turn and game._time_left > 0.3:
+				await process_frame
+			await _shot("clock")
+			await create_timer(0.6).timeout
+			var left: Array = game.state.players[0].hand.map(
+				func(card: Dictionary) -> String: return card.id)
+			if left == held:
+				_fail("no card was played when the time was up")
 		0: # drag to the ring
 			_mouse_move(from)
 			await create_timer(0.3).timeout

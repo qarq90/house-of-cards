@@ -10,6 +10,8 @@ const CARD_VIEW := preload("res://match/card_view.tscn")
 const PILE_SCALE := 0.36
 const DROP_RADIUS := 330.0
 const DRAG_THRESHOLD := 12.0
+const TURN_TIME := 10.0 ## seconds before a random card is played for you
+const GRACE := 4.0 ## extra seconds in PvP before the host plays for someone else
 const NAMES := {
 	"you": "You",
 	"player1": "Player 1",
@@ -30,16 +32,15 @@ const SEATS := {
 const SPEEDS := [["Slow", 0.6], ["Normal", 1.0], ["Fast", 2.5]]
 
 ## Set by the menu before this scene opens. Players go clockwise.
-## "pve" is you against bots, "pvp" is people taking turns on this computer,
-## and "simulation" is bots only.
+## "pve" is you against bots, "pvp" is people on this network (see Room), and "simulation" is bots only.
 static var mode := "pve"
 static var players: Array = ["you", "hedwig"]
-static var custom_names := {} ## what people typed, by player id
+static var custom_names := {} ## the names of the people in PvP, by player id
 static var limit := 0 ## 0 for the usual limit for this many players
 static var _speed := 1
 
 var state: Dictionary
-var _viewer := "" # whose cards are shown at the bottom; changes in PvP
+var _viewer := "" # you, at the bottom. Empty in a simulation
 var _seats := {} # player id -> Seat
 var _hands := {} # player id -> CardViews, in the same order as the state
 var _pile: Array[CardView] = []
@@ -48,6 +49,9 @@ var _sum := 0
 var _multiplier := 1
 var _last_house := "gryffindor"
 var _my_turn := false
+var _turn := 0 # moves played so far
+var _timed := "" # whose clock is running
+var _time_left := 0.0
 var _skipping := false
 var _time_scale := 1.0 # what it was before a simulation changed it
 var _hovered: CardView
@@ -77,16 +81,15 @@ func _ready() -> void:
 	$HUD/PauseButton.pressed.connect($HUD/PauseMenu.open)
 	$HUD/PauseButton.pressed.connect(Sounds.play.bind("click"))
 	$HUD/PauseMenu.opened.connect(_put_back)
-	$HUD/End/Box/Buttons/Again.pressed.connect(get_tree().reload_current_scene)
 	for button: Button in [
 			$HUD/Reshuffle/Box/Buttons/Yes, $HUD/Reshuffle/Box/Buttons/No, $HUD/Skip,
-			$HUD/HandOver/Box/Show,
 			$HUD/End/Box/Buttons/Again, $HUD/End/Box/Buttons/Menu]:
 		button.pressed.connect(Sounds.play.bind("click"))
-	$HUD/End/Box/Buttons/Menu.pressed.connect(
-		func() -> void:
-			Menu.open_page = mode
-			get_tree().change_scene_to_file("res://menu/menu.tscn"))
+	if mode == "pvp":
+		_set_up_network()
+	else:
+		$HUD/End/Box/Buttons/Again.pressed.connect(get_tree().reload_current_scene)
+		$HUD/End/Box/Buttons/Menu.pressed.connect(_open_menu.bind(mode))
 	for id: String in players:
 		_hands[id] = []
 	if mode == "pve":
@@ -98,8 +101,48 @@ func _ready() -> void:
 		$HUD/Speed.pressed.connect(_change_speed)
 		_time_scale = Engine.time_scale
 		_set_speed(_speed)
-	_seat_players(players[0])
+	_seat_players(players[0] if _viewer == "" else _viewer)
 	_play_match()
+
+
+func _set_up_network() -> void:
+	var room := Room.node
+	_viewer = room.my_player()
+	limit = room.limit
+	action_chosen.connect(func(action: Dictionary) -> void:
+		_end_choice()
+		room.submit(_turn, action))
+	room.changed.connect(_show_who_left)
+	room.closed.connect(_on_room_closed)
+	$HUD/PauseMenu.set_up_network()
+	$HUD/End/Box/Buttons/Again.text = "Back to lobby"
+	$HUD/End/Box/Buttons/Again.pressed.connect(_open_menu.bind("lobby"))
+	$HUD/End/Box/Buttons/Menu.text = "Leave game"
+	$HUD/End/Box/Buttons/Menu.pressed.connect(func() -> void:
+		room.leave()
+		_open_menu("find"))
+
+
+func _open_menu(page: String) -> void:
+	Menu.open_page = page
+	get_tree().change_scene_to_file("res://menu/menu.tscn")
+
+
+func _show_who_left() -> void:
+	for id: String in players:
+		if Room.node.has_left(id) and not name_of(id).ends_with("(bot)"):
+			custom_names[id] = name_of(id).left(8).strip_edges() + " (bot)"
+			_seats[id].show_name(name_of(id))
+
+
+## The match can't go on without the host, but its result can stay on screen.
+func _on_room_closed(reason: String) -> void:
+	if state.phase == "over":
+		$HUD/End/Box/Buttons/Again.disabled = true
+		$HUD/End/Box/Buttons/Again.text = reason
+		return
+	PvpMenu.message = reason
+	_open_menu("find")
 
 
 func _exit_tree() -> void:
@@ -128,10 +171,6 @@ func _set_speed(index: int) -> void:
 	$HUD/Speed.text = "Speed: " + SPEEDS[index][0]
 
 
-func _is_human(player: String) -> bool:
-	return mode == "pvp" or player == "you"
-
-
 func _shows_cards(player: String) -> bool:
 	return mode == "simulation" or player == _viewer
 
@@ -140,6 +179,8 @@ func _play_match() -> void:
 	var options := {"players": players}
 	if limit > 0:
 		options.limit = limit
+	if mode == "pvp":
+		options = Room.node.match_options
 	state = Rules.create_game(options)
 	await _deal()
 	while state.phase != "over" and not _skipping:
@@ -148,13 +189,14 @@ func _play_match() -> void:
 			_seats[id].set_active(id == player)
 		turn_started.emit()
 		var action: Dictionary
-		if _is_human(player):
-			if player != _viewer:
-				await _hand_over(player)
+		if mode == "pvp":
+			action = await _network_turn(player)
+		elif player == _viewer:
 			action = await _ask_player()
 		else:
 			await _wait(0.7 if players.size() == 2 else 0.45)
 			action = Bot.choose_action(state, player)
+		_turn += 1
 		await _show_events(Rules.apply_action(state, action))
 	while state.phase != "over":
 		Rules.apply_action(state, Bot.choose_action(state, Rules.current_player(state).id))
@@ -196,35 +238,29 @@ func _deal() -> void:
 
 # --- A person's turn ---------------------------------------------------------------
 
-## Hides everyone's cards until the next person says they are at the screen.
-func _hand_over(player: String) -> void:
-	var before := _viewer
-	_viewer = ""
-	if before != "":
-		await _wait(0.5) # a moment to see the card you drew
-		for view: CardView in _hands[before]:
-			view.flip(false)
-		await _wait(0.35)
-	_seat_players(player)
-	for id: String in players:
-		_arrange_hand(id, 0.45)
-		_seats[id].set_house(_last_house)
-		_seats[id].set_active(id == player)
-		_update_count(id)
-		if id in state.rankings:
-			_seats[id].show_place(state.rankings.find(id) + 1)
-	Sounds.play("turn")
-	$HUD/HandOver/Box/Title.text = "%s, it's your turn" % name_of(player)
-	$HUD/HandOver.show()
-	$HUD/HandOver/Box/Show.grab_focus()
-	await $HUD/HandOver/Box/Show.pressed
-	$HUD/HandOver.hide()
-	_viewer = player
-	for view: CardView in _hands[player]:
-		view.flip(true)
+## In PvP the move comes back through the room, also your own.
+func _network_turn(player: String) -> Dictionary:
+	var room := Room.node
+	if room.actions.size() <= _turn:
+		if player == _viewer:
+			_start_choice()
+		_start_clock(player)
+	while room.actions.size() <= _turn:
+		await room.action_arrived
+	_end_choice()
+	return room.actions[_turn]
 
 
 func _ask_player() -> Dictionary:
+	_start_choice()
+	_start_clock(_viewer)
+	var action: Dictionary = await action_chosen
+	_end_choice()
+	return action
+
+
+func _start_choice() -> void:
+	$HUD/CardName.text = ""
 	if state.phase == "reshuffle":
 		var held: int = _hands[_viewer].size()
 		$HUD/Reshuffle/Box/Help.text = (
@@ -235,14 +271,61 @@ func _ask_player() -> Dictionary:
 		$HUD/Reshuffle/Box/Buttons/Yes.grab_focus()
 	else:
 		_my_turn = true
-		if mode == "pve" and players.size() > 2:
+		if players.size() > 2 or mode == "pvp":
 			Sounds.play("turn")
 		_update_hover(get_global_mouse_position())
-	var action: Dictionary = await action_chosen
+
+
+func _end_choice() -> void:
 	_my_turn = false
+	_timed = ""
+	for id: String in _seats:
+		_seats[id].time_left = -1.0
 	$HUD/Reshuffle.hide()
+	if _held: # the clock ran out in the middle of a drag
+		_held = null
+		_arrange_hand(_viewer)
 	_set_hovered(null)
-	return action
+
+
+func _start_clock(player: String) -> void:
+	_timed = player
+	_time_left = TURN_TIME
+
+
+## Every turn of a person has a clock. The host also watches the others', in
+## case someone's computer doesn't answer or they have left.
+func _process(delta: float) -> void:
+	if _timed == "":
+		return
+	var before := ceili(_time_left)
+	_time_left -= delta
+	_seats[_timed].time_left = maxf(_time_left, 0.0)
+	if _timed == _viewer:
+		if _time_left <= 0:
+			_run_out_of_time()
+		elif ceili(_time_left) < before and before <= Seat.HURRY + 1:
+			Sounds.play("click")
+	elif mode == "pvp" and Room.node.is_host():
+		if Room.node.has_left(_timed) and _time_left < TURN_TIME - 0.7:
+			Room.node.accept(_timed, _turn, Bot.choose_action(state))
+		elif _time_left < -GRACE:
+			Room.node.accept(_timed, _turn, _random_action())
+
+
+func _run_out_of_time() -> void:
+	action_chosen.emit(_random_action())
+	$HUD/CardName.text = "TIME'S UP"
+	await _wait(1.5)
+	if $HUD/CardName.text == "TIME'S UP":
+		$HUD/CardName.text = ""
+
+
+## A random card from the hand. Without an answer about shuffling, keep it.
+func _random_action() -> Dictionary:
+	if state.phase == "reshuffle":
+		return {"type": "reshuffle", "player": _timed, "reshuffle": false}
+	return Rules.legal_actions(state).pick_random()
 
 
 func _choose_reshuffle(reshuffle: bool) -> void:
@@ -255,7 +338,7 @@ func _play(view: CardView) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not _my_turn:
+	if not _my_turn or $HUD/PauseMenu.visible:
 		return
 	if event is InputEventMouseMotion:
 		if _held:
@@ -522,7 +605,7 @@ func _show_limit_hit(event: Dictionary) -> void:
 		return player.id != event.player and not Rules.is_finished(player))
 	var detail := "Everyone else draws 2 cards"
 	if others.size() == 1:
-		detail = "You draw 2 cards" if others[0].id == "you" else "%s draws 2 cards" % name_of(others[0].id)
+		detail = "You draw 2 cards" if others[0].id == _viewer else "%s draws 2 cards" % name_of(others[0].id)
 	await _banner.announce("%d!" % state.limit, detail, Palette.HOUSES[_last_house])
 
 
@@ -532,12 +615,12 @@ func _show_finished(event: Dictionary) -> void:
 	if state.phase == "over":
 		return
 	Sounds.play("place")
-	var is_you: bool = event.player == "you"
+	var is_you: bool = event.player == _viewer
 	await _banner.announce(
 		ordinal(event.place) + " place!",
 		"%s out of cards" % ("You are" if is_you else name_of(event.player) + " is"),
 		Palette.LIGHT)
-	if is_you:
+	if is_you and mode == "pve":
 		$HUD/Skip.show()
 
 
@@ -615,14 +698,14 @@ func _show_end() -> void:
 	$HUD/Speed.hide()
 	$HUD/PauseButton.hide()
 	$HUD/PauseMenu.enabled = false
-	var your_place: int = state.rankings.find("you") + 1
+	var your_place: int = state.rankings.find(_viewer) + 1
 	$HUD/End/Box/Title.text = (
-		name_of(state.rankings[0]) + " Wins" if mode != "pve" or (your_place != 1 and players.size() == 2)
+		name_of(state.rankings[0]) + " Wins" if mode == "simulation" or (your_place != 1 and players.size() == 2)
 		else "You Win!" if your_place == 1
 		else "You Came " + ordinal(your_place))
 	_fit($HUD/End/Box/Title, 688)
 	Sounds.play(
-		"win" if your_place == 1 or mode != "pve"
+		"win" if your_place == 1 or mode == "simulation"
 		else "lose" if your_place == state.rankings.size()
 		else "place")
 	for i in state.rankings.size():
@@ -649,7 +732,7 @@ func _add_place(place: int, id: String) -> void:
 	left_label.text = "" if left == 0 else "%d card%s left" % [left, "" if left == 1 else "s"]
 	left_label.modulate.a = 0.7
 	for control: Control in [place_label, icon, name_label, left_label]:
-		control.modulate = Color(control.modulate, 1.0 if id == "you" or mode != "pve" else 0.75)
+		control.modulate = Color(control.modulate, 1.0 if id == _viewer or mode == "simulation" else 0.75)
 		$HUD/End/Box/Places.add_child(control)
 	# Measured once it is on screen, with its real font.
 	name_label.custom_minimum_size.x = minf(name_label.get_minimum_size().x, 300)

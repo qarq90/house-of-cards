@@ -7,6 +7,7 @@ extends Node2D
 ## Move the Hand, Deck and labels in match.tscn to change where things go.
 
 const LENGTH := 440.0
+const HURRY := 3 ## seconds left when the clock turns red
 
 @export var corner := Vector2.ZERO ## (0, 0) is top left, (1, 1) is bottom right
 @export var hand_scale := 0.2
@@ -16,6 +17,11 @@ var player := ""
 var light := 0.0:
 	set(value):
 		light = value
+		queue_redraw()
+## Seconds until a random card is played, or -1 without a clock.
+var time_left := -1.0:
+	set(value):
+		time_left = value
 		queue_redraw()
 var house_color := Palette.LIGHT:
 	set(value):
@@ -36,6 +42,10 @@ func setup(id: String, display_name: String) -> void:
 	$Name.text = display_name.to_upper()
 	$Icon.texture = icon_for(id)
 	$Place.text = ""
+
+
+func show_name(display_name: String) -> void:
+	$Name.text = display_name.to_upper()
 
 
 func set_active(active: bool) -> void:
@@ -67,3 +77,18 @@ func _draw() -> void:
 	draw_colored_polygon(
 		PackedVector2Array([tip, tip + Vector2(inward.x, 0), tip + Vector2(0, inward.y)]),
 		Palette.DIM.lerp(house_color, light))
+	if time_left < 0:
+		return
+	# The clock: a band along the diagonal edge that gets shorter.
+	var color := Palette.BUST if time_left <= HURRY else Palette.LIGHT
+	var part := time_left / Match.TURN_TIME
+	var middle := tip + inward / 2
+	var along := Vector2(inward.x, -inward.y) / 2 * part
+	var out := Vector2(signf(inward.x), signf(inward.y)) * 9
+	draw_colored_polygon(PackedVector2Array([
+		middle - along, middle + along, middle + along + out, middle - along + out]), color)
+	var font := ThemeDB.fallback_font
+	var text := str(ceili(time_left))
+	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 44).x
+	draw_string(font, middle + out * 5 + Vector2(-width / 2, 16), text,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, 44, color)

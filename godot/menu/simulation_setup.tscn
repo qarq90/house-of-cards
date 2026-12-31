@@ -1,64 +1,12 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://menu/simulation_setup.gd" id="1"]
+[ext_resource type="Script" path="res://menu/menu_card.gd" id="card"]
 [ext_resource type="Theme" path="res://match/theme.tres" id="2"]
 [ext_resource type="PackedScene" path="res://menu/limit_picker.tscn" id="picker"]
 
-[sub_resource type="StyleBoxFlat" id="off"]
-bg_color = Color(0.114, 0.114, 0.122, 1)
-border_color = Color(0.227, 0.227, 0.235, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-corner_radius_top_left = 28
-corner_radius_top_right = 28
-corner_radius_bottom_right = 28
-corner_radius_bottom_left = 28
-
-[sub_resource type="StyleBoxFlat" id="hover"]
-bg_color = Color(0.114, 0.114, 0.122, 1)
-border_color = Color(0.5, 0.5, 0.5, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-corner_radius_top_left = 28
-corner_radius_top_right = 28
-corner_radius_bottom_right = 28
-corner_radius_bottom_left = 28
-
-[sub_resource type="StyleBoxFlat" id="on"]
-bg_color = Color(0.2, 0.2, 0.212, 1)
-border_color = Color(0.867, 0.867, 0.867, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-corner_radius_top_left = 28
-corner_radius_top_right = 28
-corner_radius_bottom_right = 28
-corner_radius_bottom_left = 28
-
-[sub_resource type="StyleBoxFlat" id="focus"]
-draw_center = false
-bg_color = Color(0.114, 0.114, 0.122, 1)
-border_color = Color(0.027, 0.584, 0.784, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-corner_radius_top_left = 28
-corner_radius_top_right = 28
-corner_radius_bottom_right = 28
-corner_radius_bottom_left = 28
-
 [sub_resource type="StyleBoxFlat" id="disabled"]
 bg_color = Color(0.227, 0.227, 0.235, 1)
-corner_radius_top_left = 32
-corner_radius_top_right = 32
-corner_radius_bottom_right = 32
-corner_radius_bottom_left = 32
 
 [node name="SimulationSetup" type="Control"]
 layout_mode = 3
@@ -89,20 +37,17 @@ theme_override_constants/separation = 16
 [node name="Hedwig" type="Button" parent="Bots"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_styles/normal = SubResource("off")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("on")
-theme_override_styles/hover_pressed = SubResource("on")
-theme_override_styles/focus = SubResource("focus")
+script = ExtResource("card")
+house = "hufflepuff"
 toggle_mode = true
 
 [node name="Icon" type="TextureRect" parent="Bots/Hedwig"]
 layout_mode = 1
 anchors_preset = 9
 anchor_bottom = 1.0
-offset_left = 40.0
+offset_left = 110.0
 offset_top = 12.0
-offset_right = 130.0
+offset_right = 200.0
 offset_bottom = -12.0
 mouse_filter = 2
 expand_mode = 1
@@ -113,7 +58,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 164.0
+offset_left = 234.0
 theme_override_font_sizes/font_size = 30
 text = "Hedwig"
 vertical_alignment = 1
@@ -123,7 +68,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = -40.0
+offset_right = -100.0
 theme_override_font_sizes/font_size = 23
 horizontal_alignment = 2
 vertical_alignment = 1
@@ -131,20 +76,17 @@ vertical_alignment = 1
 [node name="Crookshanks" type="Button" parent="Bots"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_styles/normal = SubResource("off")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("on")
-theme_override_styles/hover_pressed = SubResource("on")
-theme_override_styles/focus = SubResource("focus")
+script = ExtResource("card")
+house = "hufflepuff"
 toggle_mode = true
 
 [node name="Icon" type="TextureRect" parent="Bots/Crookshanks"]
 layout_mode = 1
 anchors_preset = 9
 anchor_bottom = 1.0
-offset_left = 40.0
+offset_left = 110.0
 offset_top = 12.0
-offset_right = 130.0
+offset_right = 200.0
 offset_bottom = -12.0
 mouse_filter = 2
 expand_mode = 1
@@ -155,7 +97,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 164.0
+offset_left = 234.0
 theme_override_font_sizes/font_size = 30
 text = "Crookshanks"
 vertical_alignment = 1
@@ -165,7 +107,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = -40.0
+offset_right = -100.0
 theme_override_font_sizes/font_size = 23
 horizontal_alignment = 2
 vertical_alignment = 1
@@ -173,20 +115,17 @@ vertical_alignment = 1
 [node name="Dobby" type="Button" parent="Bots"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_styles/normal = SubResource("off")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("on")
-theme_override_styles/hover_pressed = SubResource("on")
-theme_override_styles/focus = SubResource("focus")
+script = ExtResource("card")
+house = "hufflepuff"
 toggle_mode = true
 
 [node name="Icon" type="TextureRect" parent="Bots/Dobby"]
 layout_mode = 1
 anchors_preset = 9
 anchor_bottom = 1.0
-offset_left = 40.0
+offset_left = 110.0
 offset_top = 12.0
-offset_right = 130.0
+offset_right = 200.0
 offset_bottom = -12.0
 mouse_filter = 2
 expand_mode = 1
@@ -197,7 +136,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 164.0
+offset_left = 234.0
 theme_override_font_sizes/font_size = 30
 text = "Dobby"
 vertical_alignment = 1
@@ -207,7 +146,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = -40.0
+offset_right = -100.0
 theme_override_font_sizes/font_size = 23
 horizontal_alignment = 2
 vertical_alignment = 1
@@ -215,20 +154,17 @@ vertical_alignment = 1
 [node name="Trevor" type="Button" parent="Bots"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_styles/normal = SubResource("off")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("on")
-theme_override_styles/hover_pressed = SubResource("on")
-theme_override_styles/focus = SubResource("focus")
+script = ExtResource("card")
+house = "hufflepuff"
 toggle_mode = true
 
 [node name="Icon" type="TextureRect" parent="Bots/Trevor"]
 layout_mode = 1
 anchors_preset = 9
 anchor_bottom = 1.0
-offset_left = 40.0
+offset_left = 110.0
 offset_top = 12.0
-offset_right = 130.0
+offset_right = 200.0
 offset_bottom = -12.0
 mouse_filter = 2
 expand_mode = 1
@@ -239,7 +175,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 164.0
+offset_left = 234.0
 theme_override_font_sizes/font_size = 30
 text = "Trevor"
 vertical_alignment = 1
@@ -249,7 +185,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = -40.0
+offset_right = -100.0
 theme_override_font_sizes/font_size = 23
 horizontal_alignment = 2
 vertical_alignment = 1

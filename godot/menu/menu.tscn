@@ -3,39 +3,14 @@
 [ext_resource type="Script" path="res://sound/sound_button.gd" id="sound"]
 [ext_resource type="PackedScene" path="res://how_to_play/how_to_play.tscn" id="how_to_play"]
 [ext_resource type="Script" path="res://menu/menu.gd" id="1"]
-[ext_resource type="PackedScene" path="res://menu/names_setup.tscn" id="names"]
+[ext_resource type="Script" path="res://menu/menu_card.gd" id="card"]
+[ext_resource type="Script" path="res://menu/house_corners.gd" id="corners"]
+[ext_resource type="PackedScene" path="res://menu/pvp_menu.tscn" id="pvp"]
 [ext_resource type="PackedScene" path="res://menu/limit_picker.tscn" id="picker"]
 [ext_resource type="PackedScene" path="res://menu/simulation_setup.tscn" id="setup"]
+[ext_resource type="PackedScene" path="res://menu/settings_page.tscn" id="settings"]
 [ext_resource type="Theme" path="res://match/theme.tres" id="2"]
 [ext_resource type="FontFile" path="res://assets/fonts/harry_p.ttf" id="3"]
-[ext_resource type="Texture2D" path="res://assets/icons/hufflepuff.png" id="hufflepuff"]
-[ext_resource type="Texture2D" path="res://assets/icons/slytherin.png" id="slytherin"]
-[ext_resource type="Texture2D" path="res://assets/icons/gryffindor.png" id="gryffindor"]
-[ext_resource type="Texture2D" path="res://assets/icons/ravenclaw.png" id="ravenclaw"]
-
-[sub_resource type="StyleBoxFlat" id="normal"]
-bg_color = Color(0.114, 0.114, 0.122, 1)
-border_color = Color(0.227, 0.227, 0.235, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-corner_radius_top_left = 28
-corner_radius_top_right = 28
-corner_radius_bottom_right = 28
-corner_radius_bottom_left = 28
-
-[sub_resource type="StyleBoxFlat" id="hover"]
-bg_color = Color(0.16, 0.16, 0.17, 1)
-border_color = Color(0.867, 0.867, 0.867, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-corner_radius_top_left = 28
-corner_radius_top_right = 28
-corner_radius_bottom_right = 28
-corner_radius_bottom_left = 28
 
 [node name="Menu" type="Control"]
 layout_mode = 3
@@ -45,52 +20,18 @@ anchor_bottom = 1.0
 theme = ExtResource("2")
 script = ExtResource("1")
 
-[node name="Hufflepuff" type="TextureRect" parent="."]
+[node name="Corners" type="Control" parent="."]
 layout_mode = 0
-offset_left = 56.0
-offset_top = 40.0
-offset_right = 236.0
-offset_bottom = 220.0
-texture = ExtResource("hufflepuff")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Slytherin" type="TextureRect" parent="."]
-layout_mode = 0
-offset_left = 1684.0
-offset_top = 40.0
-offset_right = 1864.0
-offset_bottom = 220.0
-texture = ExtResource("slytherin")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Gryffindor" type="TextureRect" parent="."]
-layout_mode = 0
-offset_left = 56.0
-offset_top = 860.0
-offset_right = 236.0
-offset_bottom = 1040.0
-texture = ExtResource("gryffindor")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Ravenclaw" type="TextureRect" parent="."]
-layout_mode = 0
-offset_left = 1684.0
-offset_top = 860.0
-offset_right = 1864.0
-offset_bottom = 1040.0
-texture = ExtResource("ravenclaw")
-expand_mode = 1
-stretch_mode = 5
+offset_right = 1920.0
+offset_bottom = 1080.0
+script = ExtResource("corners")
 
 [node name="Title" type="Label" parent="."]
 layout_mode = 0
 offset_left = 260.0
-offset_top = 200.0
+offset_top = 180.0
 offset_right = 1660.0
-offset_bottom = 420.0
+offset_bottom = 400.0
 theme_override_fonts/font = ExtResource("3")
 theme_override_font_sizes/font_size = 200
 text = "House of Cards"
@@ -111,25 +52,23 @@ horizontal_alignment = 1
 [node name="Modes" type="VBoxContainer" parent="."]
 layout_mode = 0
 offset_left = 540.0
-offset_top = 460.0
+offset_top = 430.0
 offset_right = 1380.0
-offset_bottom = 1000.0
-theme_override_constants/separation = 20
+offset_bottom = 1030.0
+theme_override_constants/separation = 16
 
 [node name="PvP" type="Button" parent="Modes"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_styles/normal = SubResource("normal")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("hover")
-theme_override_styles/focus = SubResource("hover")
+script = ExtResource("card")
+house = "gryffindor"
 
 [node name="Title" type="Label" parent="Modes/PvP"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 48.0
+offset_left = 140.0
 theme_override_colors/font_color = Color(0.76, 0.149, 0.149, 1)
 theme_override_fonts/font = ExtResource("3")
 theme_override_font_sizes/font_size = 84
@@ -142,26 +81,24 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = -48.0
+offset_right = -130.0
 vertical_alignment = 1
 theme_override_font_sizes/font_size = 23
-text = "Take turns on this computer"
+text = "Play others on your network"
 horizontal_alignment = 2
 
 [node name="PvE" type="Button" parent="Modes"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_styles/normal = SubResource("normal")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("hover")
-theme_override_styles/focus = SubResource("hover")
+script = ExtResource("card")
+house = "ravenclaw"
 
 [node name="Title" type="Label" parent="Modes/PvE"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 48.0
+offset_left = 140.0
 theme_override_colors/font_color = Color(0.027, 0.584, 0.784, 1)
 theme_override_fonts/font = ExtResource("3")
 theme_override_font_sizes/font_size = 84
@@ -174,7 +111,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = -48.0
+offset_right = -130.0
 vertical_alignment = 1
 theme_override_font_sizes/font_size = 23
 text = "Play against the bots"
@@ -183,17 +120,15 @@ horizontal_alignment = 2
 [node name="HowTo" type="Button" parent="Modes"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_styles/normal = SubResource("normal")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("hover")
-theme_override_styles/focus = SubResource("hover")
+script = ExtResource("card")
+house = "slytherin"
 
 [node name="Title" type="Label" parent="Modes/HowTo"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 48.0
+offset_left = 140.0
 theme_override_colors/font_color = Color(0.133, 0.627, 0.282, 1)
 theme_override_fonts/font = ExtResource("3")
 theme_override_font_sizes/font_size = 84
@@ -206,7 +141,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = -48.0
+offset_right = -130.0
 vertical_alignment = 1
 theme_override_font_sizes/font_size = 23
 text = "Learn the rules"
@@ -215,17 +150,15 @@ horizontal_alignment = 2
 [node name="Simulation" type="Button" parent="Modes"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_styles/normal = SubResource("normal")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("hover")
-theme_override_styles/focus = SubResource("hover")
+script = ExtResource("card")
+house = "hufflepuff"
 
 [node name="Title" type="Label" parent="Modes/Simulation"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 48.0
+offset_left = 140.0
 theme_override_colors/font_color = Color(0.816, 0.651, 0.157, 1)
 theme_override_fonts/font = ExtResource("3")
 theme_override_font_sizes/font_size = 84
@@ -238,10 +171,40 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = -48.0
+offset_right = -130.0
 vertical_alignment = 1
 theme_override_font_sizes/font_size = 23
 text = "Watch the bots play"
+horizontal_alignment = 2
+
+[node name="Settings" type="Button" parent="Modes"]
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("card")
+house = ""
+
+[node name="Title" type="Label" parent="Modes/Settings"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 140.0
+theme_override_colors/font_color = Color(0.867, 0.867, 0.867, 1)
+theme_override_fonts/font = ExtResource("3")
+theme_override_font_sizes/font_size = 84
+text = "Settings"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Help" type="Label" parent="Modes/Settings"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -130.0
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 23
+text = "Sound and display"
 horizontal_alignment = 2
 
 [node name="Choices" type="VBoxContainer" parent="."]
@@ -256,17 +219,14 @@ theme_override_constants/separation = 20
 [node name="One" type="Button" parent="Choices"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_styles/normal = SubResource("normal")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("hover")
-theme_override_styles/focus = SubResource("hover")
+script = ExtResource("card")
 
 [node name="Icons" type="HBoxContainer" parent="Choices/One"]
 layout_mode = 1
 anchors_preset = 9
 anchor_bottom = 1.0
-offset_left = 40.0
-offset_right = 350.0
+offset_left = 84.0
+offset_right = 394.0
 mouse_filter = 2
 theme_override_constants/separation = 12
 alignment = 1
@@ -276,10 +236,10 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 390.0
+offset_left = 420.0
 offset_top = 18.0
 offset_bottom = -58.0
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 28
 vertical_alignment = 1
 
 [node name="Limit" type="Label" parent="Choices/One"]
@@ -288,7 +248,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 390.0
+offset_left = 420.0
 offset_top = 64.0
 offset_bottom = -20.0
 theme_override_font_sizes/font_size = 22
@@ -297,17 +257,14 @@ vertical_alignment = 1
 [node name="Two" type="Button" parent="Choices"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_styles/normal = SubResource("normal")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("hover")
-theme_override_styles/focus = SubResource("hover")
+script = ExtResource("card")
 
 [node name="Icons" type="HBoxContainer" parent="Choices/Two"]
 layout_mode = 1
 anchors_preset = 9
 anchor_bottom = 1.0
-offset_left = 40.0
-offset_right = 350.0
+offset_left = 84.0
+offset_right = 394.0
 mouse_filter = 2
 theme_override_constants/separation = 12
 alignment = 1
@@ -317,10 +274,10 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 390.0
+offset_left = 420.0
 offset_top = 18.0
 offset_bottom = -58.0
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 28
 vertical_alignment = 1
 
 [node name="Limit" type="Label" parent="Choices/Two"]
@@ -329,7 +286,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 390.0
+offset_left = 420.0
 offset_top = 64.0
 offset_bottom = -20.0
 theme_override_font_sizes/font_size = 22
@@ -338,17 +295,14 @@ vertical_alignment = 1
 [node name="Three" type="Button" parent="Choices"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_styles/normal = SubResource("normal")
-theme_override_styles/hover = SubResource("hover")
-theme_override_styles/pressed = SubResource("hover")
-theme_override_styles/focus = SubResource("hover")
+script = ExtResource("card")
 
 [node name="Icons" type="HBoxContainer" parent="Choices/Three"]
 layout_mode = 1
 anchors_preset = 9
 anchor_bottom = 1.0
-offset_left = 40.0
-offset_right = 350.0
+offset_left = 84.0
+offset_right = 394.0
 mouse_filter = 2
 theme_override_constants/separation = 12
 alignment = 1
@@ -358,10 +312,10 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 390.0
+offset_left = 420.0
 offset_top = 18.0
 offset_bottom = -58.0
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 28
 vertical_alignment = 1
 
 [node name="Limit" type="Label" parent="Choices/Three"]
@@ -370,7 +324,7 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 390.0
+offset_left = 420.0
 offset_top = 64.0
 offset_bottom = -20.0
 theme_override_font_sizes/font_size = 22
@@ -407,7 +361,12 @@ offset_bottom = 832.0
 visible = false
 layout_mode = 0
 
-[node name="NamesSetup" parent="." instance=ExtResource("names")]
+[node name="SettingsPage" parent="." node_paths=PackedStringArray("sound_button") instance=ExtResource("settings")]
+visible = false
+layout_mode = 0
+sound_button = NodePath("../SoundButton")
+
+[node name="PvpMenu" parent="." instance=ExtResource("pvp")]
 visible = false
 layout_mode = 0
 

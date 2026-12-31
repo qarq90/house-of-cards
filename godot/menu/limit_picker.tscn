@@ -5,52 +5,18 @@
 
 [sub_resource type="StyleBoxFlat" id="off"]
 bg_color = Color(0.114, 0.114, 0.122, 1)
-border_color = Color(0.227, 0.227, 0.235, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-corner_radius_top_left = 28
-corner_radius_top_right = 28
-corner_radius_bottom_right = 28
-corner_radius_bottom_left = 28
 
 [sub_resource type="StyleBoxFlat" id="hover"]
-bg_color = Color(0.114, 0.114, 0.122, 1)
-border_color = Color(0.5, 0.5, 0.5, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-corner_radius_top_left = 28
-corner_radius_top_right = 28
-corner_radius_bottom_right = 28
-corner_radius_bottom_left = 28
+bg_color = Color(0.227, 0.227, 0.235, 1)
 
 [sub_resource type="StyleBoxFlat" id="on"]
-bg_color = Color(0.2, 0.2, 0.212, 1)
-border_color = Color(0.867, 0.867, 0.867, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-corner_radius_top_left = 28
-corner_radius_top_right = 28
-corner_radius_bottom_right = 28
-corner_radius_bottom_left = 28
+bg_color = Color(0.867, 0.867, 0.867, 1)
 
 [sub_resource type="StyleBoxFlat" id="focus"]
+bg_color = Color(0.867, 0.867, 0.867, 1)
 draw_center = false
-bg_color = Color(0.114, 0.114, 0.122, 1)
-border_color = Color(0.027, 0.584, 0.784, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-corner_radius_top_left = 28
-corner_radius_top_right = 28
-corner_radius_bottom_right = 28
-corner_radius_bottom_left = 28
+border_color = Color(0.867, 0.867, 0.867, 1)
+border_width_bottom = 5
 
 [node name="LimitPicker" type="HBoxContainer"]
 theme = ExtResource("2")
@@ -68,8 +34,8 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.867, 0.867, 0.867, 0.7)
 theme_override_colors/font_hover_color = Color(0.867, 0.867, 0.867, 1)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 1)
-theme_override_colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+theme_override_colors/font_pressed_color = Color(0.114, 0.114, 0.122, 1)
+theme_override_colors/font_hover_pressed_color = Color(0.114, 0.114, 0.122, 1)
 theme_override_colors/font_focus_color = Color(0.867, 0.867, 0.867, 1)
 theme_override_styles/normal = SubResource("off")
 theme_override_styles/hover = SubResource("hover")

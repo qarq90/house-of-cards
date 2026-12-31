@@ -6,14 +6,14 @@ const CARD_SCALE := 0.27
 const RING_SCALE := 0.4
 
 
-## Parts next to each other, on a dark panel.
-static func panel(parts: Array) -> PanelContainer:
+## Parts next to each other, on a dark panel with corners like a card.
+static func panel(parts: Array, color: Color) -> PanelContainer:
 	var box := PanelContainer.new()
 	var style := StyleBoxFlat.new()
 	style.bg_color = Palette.CARD
-	style.set_corner_radius_all(28)
 	style.set_content_margin_all(32)
 	box.add_theme_stylebox_override("panel", style)
+	box.draw.connect(func() -> void: MenuCard.draw_corners(box, 56.0, color))
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 30)

@@ -1,20 +1,33 @@
 class_name Sounds
-## Plays the sounds in assets/sounds and remembers whether they are muted.
+## Plays the sounds in assets/sounds and remembers how loud they should be.
 ##
 ##     Sounds.play("card")
 
 ## D minor pentatonic, so rising points always sound in tune.
 const SCALE: Array[int] = [-12, -9, -7, -5, -2, 0, 3, 5, 7, 10, 12]
 
+## Each has its own volume, on top of the one for everything.
+const GROUPS := {
+	"cards": ["card", "draw", "shuffle"],
+	"specials": ["swap", "echo", "mirror", "shield", "hallows"],
+	"match": ["points", "turn", "limit", "bust", "place", "win", "lose"],
+	"buttons": ["click"],
+}
+
 static var settings_path := "user://settings.cfg" ## the tests use their own
 static var _player: AudioStreamPlayer
+static var _volumes := {} # in percent, for "all" and each group. 100 if missing
 
 
 static func play(sound: String, pitch := 1.0, volume_db := 0.0) -> void:
 	if _player == null or not _player.is_inside_tree():
 		return
+	var gain := gain_of(sound)
+	if gain == 0.0:
+		return
 	var playback: AudioStreamPlaybackPolyphonic = _player.get_stream_playback()
-	playback.play_stream(load("res://assets/sounds/%s.wav" % sound), 0.0, volume_db, pitch)
+	playback.play_stream(
+		load("res://assets/sounds/%s.wav" % sound), 0.0, volume_db + linear_to_db(gain), pitch)
 
 
 ## Card sounds vary a little, so that they don't sound mechanical.
@@ -34,9 +47,38 @@ static func is_muted() -> bool:
 
 static func set_muted(muted: bool) -> void:
 	AudioServer.set_bus_mute(0, muted)
+	_save("muted", muted)
+
+
+## The volume of a group, or of "all", from 0 to 100.
+static func volume(group: String) -> int:
+	return _volumes.get(group, 100)
+
+
+static func set_volume(group: String, percent: int) -> void:
+	_volumes[group] = percent
+	_save("volume_" + group, percent)
+
+
+## From 0 to 1. Squared, because half as loud needs much less than half.
+static func gain_of(sound: String) -> float:
+	var group: String = GROUPS.keys().filter(
+		func(key: String) -> bool: return sound in GROUPS[key])[0]
+	return pow(volume("all") / 100.0 * volume(group) / 100.0, 2.0)
+
+
+static func load_settings() -> void:
 	var settings := ConfigFile.new()
 	settings.load(settings_path)
-	settings.set_value("sound", "muted", muted)
+	AudioServer.set_bus_mute(0, settings.get_value("sound", "muted", false))
+	for group: String in ["all"] + GROUPS.keys():
+		_volumes[group] = clampi(int(settings.get_value("sound", "volume_" + group, 100)), 0, 100)
+
+
+static func _save(key: String, value: Variant) -> void:
+	var settings := ConfigFile.new()
+	settings.load(settings_path)
+	settings.set_value("sound", key, value)
 	settings.save(settings_path)
 
 
@@ -45,9 +87,7 @@ static func set_muted(muted: bool) -> void:
 static func start(tree: SceneTree) -> void:
 	if _player != null:
 		return
-	var settings := ConfigFile.new()
-	settings.load(settings_path)
-	AudioServer.set_bus_mute(0, settings.get_value("sound", "muted", false))
+	load_settings()
 	var stream := AudioStreamPolyphonic.new()
 	stream.polyphony = 32
 	_player = AudioStreamPlayer.new()

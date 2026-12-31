@@ -2,17 +2,9 @@ class_name Menu
 extends Control
 ## The start screen: pick a mode, then who plays.
 
-## Players clockwise from the bottom of the table. See Match.mode. A simulation
-## has its own page, SimulationSetup.
+## Players clockwise from the bottom of the table. See Match.mode. PvP, a
+## simulation and the settings have their own pages.
 const PAGES := {
-	"pvp": {
-		"prompt": "How many players?",
-		"choices": [
-			["2 players", ["player1", "player2"]],
-			["3 players", ["player1", "player2", "player3"]],
-			["4 players", ["player1", "player2", "player3", "player4"]],
-		],
-	},
 	"pve": {
 		"prompt": "Who do you want to play against?",
 		"choices": [
@@ -23,7 +15,11 @@ const PAGES := {
 	},
 }
 
-## Set before opening this scene to go straight to a mode's choices.
+const TITLES := {"pvp": "PvP", "pve": "PvE", "simulation": "Simulation", "settings": "Settings"}
+const HOUSES := {"pvp": "gryffindor", "pve": "ravenclaw", "simulation": "hufflepuff"}
+
+## Set before opening this scene to go straight to a mode's page. "find" and
+## "lobby" are pages of PvP.
 static var open_page := ""
 
 var _page := ""
@@ -33,6 +29,7 @@ func _ready() -> void:
 	$Modes/PvP.pressed.connect(_open.bind("pvp"))
 	$Modes/PvE.pressed.connect(_open.bind("pve"))
 	$Modes/Simulation.pressed.connect(_open.bind("simulation"))
+	$Modes/Settings.pressed.connect(_open.bind("settings"))
 	$Modes/HowTo.pressed.connect($HowToPlay.open)
 	$HowToPlay.closed.connect($Modes/HowTo.grab_focus)
 	$Back.pressed.connect(_go_back)
@@ -42,24 +39,20 @@ func _ready() -> void:
 		$Choices.get_child(i).pressed.connect(func() -> void:
 			Sounds.play("click")
 			var players: Array = PAGES[_page].choices[i][1]
-			if _page == "pvp":
-				_ask_names(players)
-			else:
-				_start(players, $LimitPicker.limit_for(players.size())))
-	$NamesSetup.chosen.connect(func(players: Array, names: Dictionary) -> void:
-		Sounds.play("click")
-		Match.custom_names = names
-		_start(players, $LimitPicker.limit_for(players.size())))
-	$NamesSetup.cancelled.connect(_go_back)
+			_start(players, $LimitPicker.limit_for(players.size())))
+	$PvpMenu.title_changed.connect(func(title: String) -> void: $Title.text = title)
+	$PvpMenu.cancelled.connect(_go_back)
 	$LimitPicker.changed.connect(_show_limits)
 	$SimulationSetup.chosen.connect(func(bots: Array, limit: int) -> void:
 		Sounds.play("click")
 		_start(bots, limit))
-	if open_page != "":
+	if open_page in ["find", "lobby"]:
+		_open("pvp")
+	elif open_page != "":
 		_open(open_page)
-		open_page = ""
 	else:
 		$Modes/PvP.grab_focus()
+	open_page = ""
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -70,11 +63,17 @@ func _unhandled_key_input(event: InputEvent) -> void:
 func _open(page: String) -> void:
 	_page = page
 	$Modes.hide()
-	_shrink_title(true)
+	_show_title(page)
 	$Back.show()
-	$Back.position.x = 660 if page == "simulation" else 870
+	$Back.position.x = 870 if page == "pve" else 660
+	if page == "pvp":
+		$PvpMenu.open("name" if open_page == "" else open_page)
+		return
 	if page == "simulation":
 		$SimulationSetup.open()
+		return
+	if page == "settings":
+		$SettingsPage.open()
 		return
 	$Prompt.show()
 	$Choices.show()
@@ -84,37 +83,35 @@ func _open(page: String) -> void:
 	$Prompt.text = PAGES[page].prompt
 	for i in 3:
 		var choice: Array = PAGES[page].choices[i]
+		$Choices.get_child(i).house = HOUSES[page]
 		$Choices.get_child(i).get_node("Names").text = choice[0]
 		_show_icons($Choices.get_child(i).get_node("Icons"), choice[1])
 	$Choices.get_child(0).grab_focus()
 
 
-func _ask_names(players: Array) -> void:
-	for node: Control in [$Prompt, $Choices, $LimitPicker]:
-		node.hide()
-	$Back.position.x = 660
-	$NamesSetup.open(players, $LimitPicker.describe(players.size()))
-
-
 func _go_back() -> void:
-	if $NamesSetup.visible:
-		$NamesSetup.hide()
-		_open(_page)
+	if $PvpMenu.visible and $PvpMenu.go_back():
 		return
 	for node: Control in [
-			$Prompt, $Choices, $LimitPicker, $SimulationSetup, $Back]:
+			$Prompt, $Choices, $LimitPicker, $SimulationSetup, $SettingsPage, $PvpMenu, $Back]:
 		node.hide()
 	$Modes.show()
-	_shrink_title(false)
-	$Modes.get_node({"pvp": "PvP", "pve": "PvE", "simulation": "Simulation"}[_page]).grab_focus()
+	_show_title("")
+	$Modes.get_node(TITLES[_page]).grab_focus()
 	_page = ""
 
 
-## The other pages need the room.
-func _shrink_title(small: bool) -> void:
-	$Title.add_theme_font_size_override("font_size", 130 if small else 200)
-	$Title.position.y = 40.0 if small else 200.0
-	$Title.size.y = 190.0 if small else 220.0
+## Each mode has a house. Its corner stays lit on its page. Settings belongs to
+## none, so there all four stay lit.
+func _show_title(page: String) -> void:
+	var house: String = HOUSES.get(page, "")
+	$Corners.lit = house
+	$Title.text = TITLES.get(page, "House of Cards")
+	$Title.add_theme_font_size_override("font_size", 200 if page == "" else 150)
+	$Title.add_theme_color_override(
+		"font_color", Palette.HOUSES.get(house, Palette.LIGHT))
+	$Title.position.y = 180.0 if page == "" else 40.0
+	$Title.size.y = 220.0 if page == "" else 190.0
 
 
 func _show_limits() -> void:

@@ -7,10 +7,6 @@
 
 [sub_resource type="StyleBoxFlat" id="panel"]
 bg_color = Color(0.114, 0.114, 0.122, 0.97)
-corner_radius_top_left = 28
-corner_radius_top_right = 28
-corner_radius_bottom_right = 28
-corner_radius_bottom_left = 28
 content_margin_left = 56.0
 content_margin_right = 56.0
 content_margin_top = 36.0

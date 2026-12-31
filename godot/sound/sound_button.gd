@@ -2,10 +2,12 @@ class_name SoundButton
 extends Button
 ## Turns the sound on and off. The M key does the same.
 
+signal changed
+
 
 func _ready() -> void:
 	Sounds.start(get_tree())
-	pressed.connect(_toggle)
+	pressed.connect(toggle)
 	mouse_entered.connect(queue_redraw)
 	mouse_exited.connect(queue_redraw)
 	_update_tooltip()
@@ -13,14 +15,15 @@ func _ready() -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_pressed() and not event.is_echo() and event.keycode == KEY_M:
-		_toggle()
+		toggle()
 
 
-func _toggle() -> void:
+func toggle() -> void:
 	Sounds.set_muted(not Sounds.is_muted())
 	Sounds.play("click")
 	_update_tooltip()
 	queue_redraw()
+	changed.emit()
 
 
 func _update_tooltip() -> void:

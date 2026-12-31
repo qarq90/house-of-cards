@@ -23,6 +23,7 @@ const CLASH_HOUSES: Array[String] = [
 	"gryffindor", "slytherin", "ravenclaw", "gryffindor", "hufflepuff"]
 
 var _built := false
+var _house := "" # of the part being built
 
 @onready var _scroll: ScrollContainer = $Scroll
 @onready var _page: VBoxContainer = $Scroll/Center/Page
@@ -119,6 +120,7 @@ func _build() -> void:
 	_picture(RulePictures.example(["ravenclaw_8_1"], ["gryffindor_5_1"]))
 	_text("You draw back up to two cards, and it's the next player's problem. Turns go clockwise. When your deck runs dry, you're on your last cards: almost there!")
 	_text("Click a card to play it, drag it onto the ring, or press 1 or 2. Not sure? Just point at a card. The ring pulses to show you where the sum would land, before you do something you regret.")
+	_text("Don't think too long, though. You have %d seconds. When the clock in your corner runs out, one of your two cards gets played for you, and it won't be picked with love." % Match.TURN_TIME)
 	_picture([
 		RulePictures.card_part("slytherin_6_1", "Thinking about a 6..."),
 		RulePictures.symbol("→"),
@@ -245,7 +247,7 @@ func _build() -> void:
 		_bot(bot[0], bot[1])
 
 	_heading("Ways to play", "gryffindor")
-	_text("PvP: grab two to four people and share this computer. All cards flip face down between turns, so there's no peeking while you switch seats.")
+	_text("PvP: two to four people on the same network, each on their own computer. One sets up a game, and the others find it in the list and join. If someone leaves halfway, a bot takes over their cards.")
 	_text("PvE: just you against one, two or three bots. Once you're out, you can skip ahead to the results.")
 	_text("Simulation: put your feet up and let the bots fight it out, all cards face up. You can speed them up, too.")
 
@@ -256,7 +258,7 @@ func _build() -> void:
 	_text("•  Leave the sum just below the limit and watch the next player sweat.")
 
 	_heading("Keys", "hufflepuff")
-	_text("1 and 2 play a card. Esc pauses the match. M turns the sound on or off. On this page, scroll with the arrow keys, Page Up and Page Down.")
+	_text("1 and 2 play a card. Esc pauses the match. M turns the sound on or off, and F11 switches to fullscreen and back. There is more under Settings on the start screen. On this page, scroll with the arrow keys, Page Up and Page Down.")
 	_text("That's all. Go get them!")
 
 
@@ -270,6 +272,7 @@ func _clashes(first: String, texts: Array) -> void:
 
 
 func _heading(text: String, house: String) -> void:
+	_house = house
 	var label := Label.new()
 	label.text = text
 	label.add_theme_font_override("font", TITLE_FONT)
@@ -294,7 +297,7 @@ func _text(text: String, parent: Control = _page) -> Label:
 
 
 func _picture(parts: Array) -> void:
-	_page.add_child(RulePictures.panel(parts))
+	_page.add_child(RulePictures.panel(parts, Palette.HOUSES[_house]))
 
 
 func _table() -> void:
