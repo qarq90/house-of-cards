@@ -341,6 +341,7 @@ func _play(view: CardView) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not _my_turn or $HUD/PauseMenu.visible:
 		return
+	event = make_input_local(event) # on a phone the table isn't at the top left
 	if event is InputEventMouseMotion:
 		if _held:
 			_held.position = event.position + _grab_offset

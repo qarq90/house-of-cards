@@ -77,6 +77,7 @@ offset_top = 324.0
 offset_right = 1460.0
 offset_bottom = 852.0
 theme_override_constants/separation = 10
+metadata/phone_grow = Vector4(0, -70, 0, -22)
 
 [node name="Switch" type="Button" parent="Sound"]
 layout_mode = 2
@@ -113,6 +114,7 @@ theme_override_font_sizes/font_size = 20
 text = "M does the same, also in a match"
 horizontal_alignment = 0
 vertical_alignment = 1
+metadata/phone_text = "Everything on or off"
 
 [node name="State" type="Label" parent="Sound/Switch"]
 layout_mode = 1
@@ -143,6 +145,7 @@ group = "cards"
 house = "gryffindor"
 title = "Cards"
 help = "Dealing, drawing and playing"
+metadata/phone_help = "Dealing and playing"
 
 [node name="Specials" parent="Sound" instance=ExtResource("row")]
 layout_mode = 2
@@ -151,6 +154,7 @@ group = "specials"
 house = "ravenclaw"
 title = "Special cards"
 help = "Hallows, Shield, Mirror, Echo, Swap"
+metadata/phone_help = "Shield, Swap and the others"
 
 [node name="Match" parent="Sound" instance=ExtResource("row")]
 layout_mode = 2
@@ -159,6 +163,7 @@ group = "match"
 house = "slytherin"
 title = "Match"
 help = "Points, turns, winning and losing"
+metadata/phone_help = "Points, winning and losing"
 
 [node name="Buttons" parent="Sound" instance=ExtResource("row")]
 layout_mode = 2
@@ -333,3 +338,4 @@ offset_top = 876.0
 offset_right = 1260.0
 offset_bottom = 936.0
 text = "Reset sound"
+metadata/phone_grow = Vector4(-20, -22, 20, 6)

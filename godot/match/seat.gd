@@ -28,6 +28,8 @@ var house_color := Palette.LIGHT:
 		house_color = value
 		queue_redraw()
 
+# Where the icon is when the screen is 1920 x 1080.
+@onready var _icon_home: Vector2 = $Icon.position
 @onready var hand: Marker2D = $Hand
 @onready var deck: DeckPile = $Deck
 
@@ -42,6 +44,10 @@ func setup(id: String, display_name: String) -> void:
 	$Name.text = display_name.to_upper()
 	$Icon.texture = icon_for(id)
 	$Place.text = ""
+
+
+func _ready() -> void:
+	fit_screen()
 
 
 func show_name(display_name: String) -> void:
@@ -71,8 +77,19 @@ func show_place(place: int) -> void:
 		.tween_property(label, "scale", Vector2.ONE, 0.4)
 
 
+## The icon stays in the corner. The hand and the names stay near the ring.
+func fit_screen() -> void:
+	if is_node_ready():
+		$Icon.position = _icon_home + _tip() - PhoneLayout.MIDDLE * corner
+		queue_redraw()
+
+
+func _tip() -> Vector2:
+	return PhoneLayout.area.position + PhoneLayout.area.size * corner
+
+
 func _draw() -> void:
-	var tip := get_viewport_rect().size * corner
+	var tip := _tip()
 	var inward := (Vector2.ONE - corner * 2.0) * LENGTH
 	draw_colored_polygon(
 		PackedVector2Array([tip, tip + Vector2(inward.x, 0), tip + Vector2(0, inward.y)]),

@@ -196,6 +196,7 @@ offset_left = 380.0
 offset_top = 768.0
 offset_right = 1540.0
 offset_bottom = 832.0
+metadata/phone_grow = Vector4(-60, -14, 60, 6)
 
 [node name="Start" type="Button" parent="."]
 layout_mode = 0
@@ -206,6 +207,7 @@ offset_bottom = 936.0
 theme_override_colors/font_disabled_color = Color(0.5, 0.5, 0.5, 1)
 theme_override_styles/disabled = SubResource("disabled")
 text = "Start simulation"
+metadata/phone_grow = Vector4(-20, -22, 40, 6)
 
 [node name="Summary" type="Label" parent="."]
 modulate = Color(1, 1, 1, 0.7)

@@ -26,8 +26,6 @@ var _page := ""
 
 
 func _ready() -> void:
-	if DisplaySettings.on_phone:
-		$Modes/Settings/Help.text = "Turn the sound up or down"
 	$Modes/PvP.pressed.connect(_open.bind("pvp"))
 	$Modes/PvE.pressed.connect(_open.bind("pve"))
 	$Modes/Simulation.pressed.connect(_open.bind("simulation"))

@@ -36,6 +36,8 @@ func _run() -> void:
 	# Leaves your own sound setting alone. One file per run: they can overlap.
 	Sounds.settings_path = "user://test_%d.cfg" % OS.get_process_id()
 	Engine.time_scale = SPEED
+	if DisplaySettings.on_phone:
+		root.size = Vector2i(1600, 720)
 	change_scene_to_file("res://menu/menu.tscn")
 	await create_timer(1.0).timeout
 	await _shot("menu")
@@ -206,7 +208,7 @@ func _check_rules_page() -> void:
 	var wheel := InputEventMouseButton.new()
 	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
 	wheel.pressed = true
-	wheel.position = Vector2(960, 700) # over a picture
+	wheel.position = Vector2(960, 700) + root.canvas_transform.origin # over a picture
 	wheel.global_position = wheel.position
 	root.push_input(wheel, true)
 	wheel = wheel.duplicate()
@@ -528,16 +530,16 @@ func _key(code: Key) -> void:
 
 func _mouse_move(at: Vector2) -> void:
 	var event := InputEventMouseMotion.new()
-	event.position = at
-	event.global_position = at
+	event.position = at + root.canvas_transform.origin # not zero on a phone
+	event.global_position = event.position
 	root.push_input(event, true)
 
 
 func _mouse_button(at: Vector2, pressed: bool) -> void:
 	var event := InputEventMouseButton.new()
 	event.button_index = MOUSE_BUTTON_LEFT
-	event.position = at
-	event.global_position = at
+	event.position = at + root.canvas_transform.origin # not zero on a phone
+	event.global_position = event.position
 	event.pressed = pressed
 	root.push_input(event, true)
 

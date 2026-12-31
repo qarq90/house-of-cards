@@ -11,7 +11,6 @@ extends Control
 func _ready() -> void:
 	if DisplaySettings.on_phone:
 		$Tabs.hide() # the display ones are for a window
-		$Sound/Switch/Help.text = "Everything on or off"
 	$Tabs/Sound.pressed.connect(_show_tab)
 	$Tabs/Display.pressed.connect(_show_tab)
 	$Reset.pressed.connect(_reset)

@@ -26,7 +26,7 @@ var _dragging := false
 
 func _ready() -> void:
 	$Title.text = title
-	$Help.text = help
+	$Help.text = get_meta("phone_help", help) if DisplaySettings.on_phone else help
 	refresh()
 	value_changed.connect(_on_value_changed)
 	focus_entered.connect(_grow)

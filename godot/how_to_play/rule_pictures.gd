@@ -9,6 +9,7 @@ const RING_SCALE := 0.4
 ## Parts next to each other, on a dark panel with corners like a card.
 static func panel(parts: Array, color: Color) -> PanelContainer:
 	var box := PanelContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_PASS # so that you can swipe over it
 	var style := StyleBoxFlat.new()
 	style.bg_color = Palette.CARD
 	style.set_content_margin_all(32)
@@ -131,6 +132,7 @@ static func clash(first: String, second: String, text: String) -> Control:
 	part.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	part.custom_minimum_size.x = 230
 	var help := _label(text, 21)
+	help.remove_meta("same_size") # the only one that can wrap
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.modulate.a = 0.75
 	part.add_child(help)
@@ -249,4 +251,5 @@ static func _label(text: String, size: int) -> Label:
 	label.text = text
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_font_size_override("font_size", size)
+	label.set_meta("same_size", true) # larger ones don't fit next to each other
 	return label

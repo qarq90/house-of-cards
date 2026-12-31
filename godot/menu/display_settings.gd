@@ -2,7 +2,8 @@ class_name DisplaySettings
 extends Node
 ## Fullscreen, the window size and VSync, kept in the same file as the sound
 ## settings. F11 switches fullscreen in every scene. A phone is always
-## fullscreen, and its back button does the same as Esc.
+## fullscreen, and its back button does the same as Esc. See
+## also PhoneLayout.
 
 signal changed
 
@@ -27,6 +28,8 @@ static func start(tree: SceneTree) -> void:
 	node = DisplaySettings.new()
 	node.process_mode = Node.PROCESS_MODE_ALWAYS # also while paused
 	tree.root.add_child.call_deferred(node)
+	if on_phone:
+		PhoneLayout.start(tree)
 
 
 ## The sizes that fit on the screen the window is on.
