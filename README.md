@@ -72,9 +72,8 @@ on each other.
 
 ## The web version
 
-The first version ran in the browser, and it's still here as it was. It is
-online at [houseofcards.vercel.app/?classic](https://houseofcards.vercel.app/?classic),
-or run it yourself:
+The first version ran in the browser. The new game has replaced it online, but its code
+is still here as it was, and you can run it yourself:
 
 ```
 pip install -r requirements.txt

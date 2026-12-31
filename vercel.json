@@ -1,12 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "",
+  "outputDirectory": "public",
   "redirects": [
     {
-      "source": "/",
-      "missing": [
-        { "type": "query", "key": "classic" },
-        { "type": "header", "key": "referer", "value": ".*/(\\?classic|play|simulate|how-to-play).*" }
-      ],
+      "source": "/((?!game/).*)",
       "destination": "/game/index.html",
       "permanent": false
     }

@@ -72,8 +72,7 @@ games between all four and shows how often each one wins. 25% is perfectly even.
    over 100 MB.
 4. Copy `godot/build/web` to `public/game/`, without any `.import` files. Vercel puts it online at
    [houseofcards.vercel.app](https://houseofcards.vercel.app/) when `master` is pushed,
-   and makes a preview of other branches. `vercel.json` sends visitors to the new game,
-   except from the first web version, which is at `/?classic`.
+   and makes a preview of other branches. `vercel.json` sends every address to the game.
 5. Add the version to the [changelog](changelog.md) and to the main README.
 
 Good to know:

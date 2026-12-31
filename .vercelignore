@@ -1,5 +1,4 @@
-# Not needed by the website
-downloads
-docs
-godot
-rules
+# The website is only the game in public/
+/*
+!/public
+!/vercel.json
