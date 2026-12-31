@@ -27,6 +27,8 @@ class Beacon:
 		_id = str(randi())
 		for port in PORTS:
 			if _socket.bind(port, "0.0.0.0") == OK:
+				# Android only passes on broadcasts to apps that ask for them.
+				_socket.set_broadcast_enabled(true)
 				return
 
 	func close() -> void:

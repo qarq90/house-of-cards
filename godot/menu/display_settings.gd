@@ -1,7 +1,8 @@
 class_name DisplaySettings
 extends Node
 ## Fullscreen, the window size and VSync, kept in the same file as the sound
-## settings. F11 switches fullscreen in every scene.
+## settings. F11 switches fullscreen in every scene. A phone is always
+## fullscreen, and its back button does the same as Esc.
 
 signal changed
 
@@ -12,6 +13,7 @@ const USUAL_SIZE := Vector2i(1440, 810) ## the same as in the project settings
 const TITLE_BAR := 32 ## roughly, so that a window's title bar stays on screen
 const MAX_FPS := 240 ## without VSync. More only makes the computer hot.
 
+static var on_phone := OS.has_feature("mobile") ## the tests set it too
 static var fullscreen := false
 static var window_size := USUAL_SIZE
 static var vsync := true
@@ -45,6 +47,8 @@ static func load_settings() -> void:
 
 
 func _ready() -> void:
+	if on_phone:
+		return
 	load_settings()
 	if vsync == false:
 		_apply_vsync()
@@ -54,9 +58,18 @@ func _ready() -> void:
 		_apply_size()
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		for pressed: bool in [true, false]:
+			var event := InputEventKey.new()
+			event.keycode = KEY_ESCAPE
+			event.pressed = pressed
+			Input.parse_input_event(event)
+
+
 ## Not _unhandled_input: it should also work while typing a name.
 func _input(event: InputEvent) -> void:
-	if event is InputEventKey and event.keycode == KEY_F11 and event.pressed and not event.echo:
+	if not on_phone and event is InputEventKey and event.keycode == KEY_F11 and event.pressed and not event.echo:
 		get_viewport().set_input_as_handled()
 		set_fullscreen(not fullscreen)
 

@@ -5,6 +5,7 @@ config_version=5
 config/name="House of Cards"
 run/main_scene="res://menu/menu.tscn"
 config/features=PackedStringArray("4.8")
+config/quit_on_go_back=false
 config/icon="res://assets/icons/gryffindor.png"
 
 [display]
@@ -15,6 +16,7 @@ window/size/window_width_override=1440
 window/size/window_height_override=810
 window/stretch/mode="canvas_items"
 window/stretch/aspect="keep"
+window/handheld/orientation=4
 
 [importer_defaults]
 
@@ -28,3 +30,4 @@ environment/defaults/default_clear_color=Color(0.149, 0.149, 0.149, 1)
 textures/canvas_textures/default_texture_filter=2
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true

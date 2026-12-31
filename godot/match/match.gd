@@ -273,7 +273,8 @@ func _start_choice() -> void:
 		_my_turn = true
 		if players.size() > 2 or mode == "pvp":
 			Sounds.play("turn")
-		_update_hover(get_global_mouse_position())
+		if not DisplaySettings.on_phone: # a finger isn't anywhere yet
+			_update_hover(get_global_mouse_position())
 
 
 func _end_choice() -> void:
@@ -376,7 +377,10 @@ func _release(at: Vector2) -> void:
 		_play(view)
 	else:
 		_arrange_hand(_viewer)
-		_update_hover(at)
+		if DisplaySettings.on_phone:
+			_set_hovered(null)
+		else:
+			_update_hover(at)
 
 
 ## Pausing in the middle of a drag returns the card to your hand.
@@ -401,50 +405,11 @@ func _set_hovered(view: CardView) -> void:
 	if _my_turn:
 		_arrange_hand(_viewer, 0.15)
 	$HUD/CardName.text = _card_title(view.card) if view else ""
-	$HUD/CardHelp.text = _card_help(view.card) if view else ""
 	_ring.preview_sum = Rules.sum_after(view.card, state) if view else -1
 
 
 func _card_title(card: Dictionary) -> String:
 	return card.house.to_upper() + " " + card.name.to_upper()
-
-
-func _card_help(card: Dictionary) -> String:
-	var after := Rules.sum_after(card, state)
-	var last: int = maxi(state.last_number, 0)
-	var others := players.filter(func(id: String) -> bool:
-		return id != _viewer and id not in state.rankings)
-	var limit_hit := "The others draw 2 each."
-	if others.size() == 1:
-		limit_hit = "%s draws 2." % name_of(others[0])
-	var text := ""
-	match card.name:
-		"hallows":
-			return "Hits the limit at once. " + limit_hit
-		"echo":
-			return "Doubles the next number played."
-		"swap":
-			match Rules.current_player(state).deck.size():
-				0:
-					return "Your deck is empty, so nothing happens."
-				1:
-					return "Draws the last card of your deck. You keep your other card."
-			return "Your other card goes under your deck and you draw two new ones."
-		"shield":
-			if state.multiplier > 1:
-				return "Cancels the active Echo."
-			if state.undoable_mirror >= 0:
-				return "Takes back the last Mirror: -%d." % state.undoable_mirror
-			return "Nothing to cancel. The turn passes and the sum stays."
-		"mirror":
-			text = "Adds the last number again: +%d." % last
-		_:
-			text = "Adds %d." % (card.value * state.multiplier)
-	if after > state.limit:
-		text += "\nThis busts: you draw %d." % (last if card.name == "mirror" else card.value)
-	elif after == state.limit:
-		text += "\nHits the limit! " + limit_hit
-	return text
 
 
 # --- Showing events ----------------------------------------------------------

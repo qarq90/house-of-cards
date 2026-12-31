@@ -119,7 +119,7 @@ func _build() -> void:
 	_text("Two cards in hand. Play one. A number gets added to the sum in the middle, and the ring fills up to match.")
 	_picture(RulePictures.example(["ravenclaw_8_1"], ["gryffindor_5_1"]))
 	_text("You draw back up to two cards, and it's the next player's problem. Turns go clockwise. When your deck runs dry, you're on your last cards: almost there!")
-	_text("Click a card to play it, drag it onto the ring, or press 1 or 2. Not sure? Just point at a card. The ring pulses to show you where the sum would land, before you do something you regret.")
+	_text("Click a card to play it, drag it onto the ring, or press 1 or 2. On a phone, tap it. Not sure? Point at a card, or hold your finger on it. The ring pulses to show you where the sum would land, before you do something you regret.")
 	_text("Don't think too long, though. You have %d seconds. When the clock in your corner runs out, one of your two cards gets played for you, and it won't be picked with love." % Match.TURN_TIME)
 	_picture([
 		RulePictures.card_part("slytherin_6_1", "Thinking about a 6..."),
@@ -258,7 +258,8 @@ func _build() -> void:
 	_text("•  Leave the sum just below the limit and watch the next player sweat.")
 
 	_heading("Keys", "hufflepuff")
-	_text("1 and 2 play a card. Esc pauses the match. M turns the sound on or off, and F11 switches to fullscreen and back. There is more under Settings on the start screen. On this page, scroll with the arrow keys, Page Up and Page Down.")
+	if not DisplaySettings.on_phone:
+		_text("1 and 2 play a card. Esc pauses the match. M turns the sound on or off, and F11 switches to fullscreen and back. There is more under Settings on the start screen. On this page, scroll with the arrow keys, Page Up and Page Down.")
 	_text("That's all. Go get them!")
 
 

@@ -1,8 +1,9 @@
 extends SceneTree
 ## Plays a whole match through the real scene, using mouse, keyboard and buttons,
 ## and checks that the cards on screen agree with the rules after every move.
-## godot --headless --script res://tests/test_match.gd -- <mode> <players> <seed> [folder]
+## godot --headless --script res://tests/test_match.gd -- <mode> <players> <seed> [folder] [phone]
 ## The mode is pve or simulation, with 2 to 4 players. For PvP see test_pvp.gd.
+## With "phone" the game acts as it does on Android.
 ## With a folder it saves screenshots there, which needs a window: no --headless.
 
 const SPEED := 6.0
@@ -17,7 +18,10 @@ var _shot_count := 0
 
 
 func _init() -> void:
-	var arguments := OS.get_cmdline_user_args()
+	var arguments := Array(OS.get_cmdline_user_args())
+	if "phone" in arguments:
+		DisplaySettings.on_phone = true
+		arguments.erase("phone")
 	if arguments.size() > 2:
 		_mode = arguments[0]
 		_players = int(arguments[1])
@@ -354,6 +358,14 @@ func _check_settings() -> void:
 	await _click(_center(page.get_node("Reset")))
 	if Sounds.volume("cards") != 100 or row.value != 100 or Sounds.is_muted():
 		_fail("Reset did not reset the volumes")
+	if DisplaySettings.on_phone:
+		if page.get_node("Tabs").visible:
+			_fail("a phone shows the display settings")
+		DisplaySettings.node.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+		await create_timer(0.5).timeout
+		if page.visible or not current_scene.get_node("Modes").visible:
+			_fail("the back button did not close the settings")
+		return
 	await _check_display(page)
 	await _key(KEY_ESCAPE)
 	if page.visible or not current_scene.get_node("Modes").visible:
@@ -416,7 +428,6 @@ func _wait_for_window() -> void:
 
 func _make_move(game: Node, move: int) -> void:
 	var id: String = Bot.choose_action(game.state).card_id
-	_check_hints(game)
 	var index: int = game._hands[game._viewer].find_custom(
 		func(view: CardView) -> bool: return view.card.id == id)
 	await create_timer(0.5).timeout # let the hand settle
@@ -469,18 +480,6 @@ func _make_move(game: Node, move: int) -> void:
 	for i in 5:
 		await create_timer(0.35).timeout
 		await _shot("play")
-
-
-## The hints have to match who is still playing and what is in your deck.
-func _check_hints(game: Node) -> void:
-	var others: int = game.state.players.filter(func(player: Dictionary) -> bool:
-		return player.id != game._viewer and not Rules.is_finished(player)).size()
-	var hallows: String = game._card_help(RulePictures.card_by_id("gryffindor_hallows"))
-	if ("The others" in hallows) != (others > 1):
-		_fail("with %d others playing, Hallows says: %s" % [others, hallows])
-	var swap: String = game._card_help(RulePictures.card_by_id("gryffindor_swap"))
-	if ("two new" in swap) != (Rules.current_player(game.state).deck.size() > 1):
-		_fail("the Swap hint is wrong: " + swap)
 
 
 func _check(game: Node) -> void:

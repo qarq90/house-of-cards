@@ -5,7 +5,7 @@ against others on the same network, or a simulation where you watch bots play.
 Open this folder in Godot and press F5.
 
 **Controls:** click a card, drag it onto the ring, or press 1 or 2. Hover
-over a card to see what it would do. M turns the sound on or off,
+over a card and the ring shows where the sum would land. M turns the sound on or off,
 F11 switches to fullscreen and back, and Esc pauses. Settings in the menu has
 the volumes and the window size.
 
@@ -51,7 +51,7 @@ It uses UDP ports 47600 to 47603 to find games and 47610 to 47613 to play, and
 Windows Firewall has to let the game through on the host's computer. Raise
 `VERSION` in `room.gd` when the rules change, so that old copies can't join.
 
-## Windows build
+## Builds
 
 ```
 godot --headless --export-release Windows
@@ -59,3 +59,13 @@ godot --headless --export-release Windows
 
 This creates `build/House of Cards.exe`, one file that runs without Godot. It
 needs Godot's export templates (Editor > Manage Export Templates).
+
+```
+export GODOT_ANDROID_KEYSTORE_RELEASE_PATH=<keystore> GODOT_ANDROID_KEYSTORE_RELEASE_USER=<alias> GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=<password>
+godot --headless --export-release Android "build/House of Cards.apk"
+```
+
+This creates the Android app. It also needs the Android SDK and Java, set under
+Editor Settings > Export > Android. An update only installs over the old app if
+it is signed with the same keystore, and has a higher `version/code` in
+`export_presets.cfg`. `DisplaySettings.on_phone` is where the game differs.

@@ -110,7 +110,12 @@ func go_back() -> bool:
 	return true
 
 
+## On a phone this would open the keyboard over half of the page, so there it
+## only does when there is nothing filled in yet.
 func _edit(field: LineEdit) -> void:
+	if DisplaySettings.on_phone and field.text != "":
+		$Go.grab_focus()
+		return
 	field.grab_focus()
 	field.edit()
 	field.caret_column = field.text.length()

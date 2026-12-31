@@ -26,6 +26,8 @@ var _page := ""
 
 
 func _ready() -> void:
+	if DisplaySettings.on_phone:
+		$Modes/Settings/Help.text = "Turn the sound up or down"
 	$Modes/PvP.pressed.connect(_open.bind("pvp"))
 	$Modes/PvE.pressed.connect(_open.bind("pve"))
 	$Modes/Simulation.pressed.connect(_open.bind("simulation"))
@@ -56,8 +58,12 @@ func _ready() -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
-	if _page != "" and event.is_action_pressed("ui_cancel"):
+	if not event.is_action_pressed("ui_cancel"):
+		return
+	if _page != "":
 		_go_back()
+	elif DisplaySettings.on_phone: # the back button
+		get_tree().quit()
 
 
 func _open(page: String) -> void:
