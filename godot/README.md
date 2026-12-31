@@ -7,7 +7,7 @@ Open this folder in Godot and press F5.
 **Controls:** click a card, drag it onto the ring, or press 1 or 2. Hover
 over a card and the ring shows where the sum would land. M turns the sound on or off,
 F11 switches to fullscreen and back, and Esc pauses. Settings in the menu has
-the volumes and the window size.
+the volumes, the window size and the zoom.
 
 | Folder | Contents |
 | --- | --- |
@@ -69,4 +69,4 @@ This creates the Android app. It also needs the Android SDK and Java, set under
 Editor Settings > Export > Android. An update only installs over the old app if
 it is signed with the same keystore, and has a higher `version/code` in
 `export_presets.cfg`. `DisplaySettings.on_phone` is where the game differs, and
-`phone_layout.gd` makes it fill the screen with larger text.
+it starts with the largest zoom, which `screen_layout.gd` applies.

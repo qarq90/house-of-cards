@@ -1,9 +1,9 @@
 class_name DisplaySettings
 extends Node
-## Fullscreen, the window size and VSync, kept in the same file as the sound
-## settings. F11 switches fullscreen in every scene. A phone is always
-## fullscreen, and its back button does the same as Esc. See
-## also PhoneLayout.
+## Fullscreen, the window size, the zoom and VSync, kept in the same file as the
+## sound settings. F11 switches fullscreen in every scene. A phone is always
+## fullscreen, so it only has the zoom, and its back button does the same as Esc.
+## See also ScreenLayout.
 
 signal changed
 
@@ -11,6 +11,8 @@ const SIZES: Array[Vector2i] = [
 	Vector2i(1280, 720), Vector2i(1440, 810), Vector2i(1600, 900),
 	Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(3200, 1800)]
 const USUAL_SIZE := Vector2i(1440, 810) ## the same as in the project settings
+## In percent. Below 100 the whole picture shrinks, above it text and buttons grow.
+const ZOOMS: Array[int] = [80, 90, 100, 110, 120]
 const TITLE_BAR := 32 ## roughly, so that a window's title bar stays on screen
 const MAX_FPS := 240 ## without VSync. More only makes the computer hot.
 
@@ -18,8 +20,11 @@ static var on_phone := OS.has_feature("mobile") ## the tests set it too
 static var fullscreen := false
 static var window_size := USUAL_SIZE
 static var vsync := true
+static var zoom := 100
 ## Stays in the tree when the scene changes, to listen for F11.
 static var node: DisplaySettings
+
+var _layout: ScreenLayout
 
 
 static func start(tree: SceneTree) -> void:
@@ -28,8 +33,13 @@ static func start(tree: SceneTree) -> void:
 	node = DisplaySettings.new()
 	node.process_mode = Node.PROCESS_MODE_ALWAYS # also while paused
 	tree.root.add_child.call_deferred(node)
-	if on_phone:
-		PhoneLayout.start(tree)
+	load_settings()
+	node._layout = ScreenLayout.start(tree)
+
+
+## A phone is small, so it starts with the largest.
+static func usual_zoom() -> int:
+	return ZOOMS[-1] if on_phone else 100
 
 
 ## The sizes that fit on the screen the window is on.
@@ -47,12 +57,14 @@ static func load_settings() -> void:
 	var width := int(settings.get_value("display", "window_width", USUAL_SIZE.x))
 	var found := SIZES.filter(func(size: Vector2i) -> bool: return size.x == width)
 	window_size = USUAL_SIZE if found.is_empty() else found[0]
+	zoom = int(settings.get_value("display", "zoom", usual_zoom()))
+	if zoom not in ZOOMS:
+		zoom = usual_zoom()
 
 
 func _ready() -> void:
 	if on_phone:
 		return
-	load_settings()
 	if vsync == false:
 		_apply_vsync()
 	if fullscreen:
@@ -99,6 +111,12 @@ func set_vsync(on: bool) -> void:
 	_save()
 
 
+func set_zoom(percent: int) -> void:
+	zoom = percent
+	_layout.apply_zoom(get_window())
+	_save()
+
+
 func _apply_size() -> void:
 	var window := get_window()
 	window.mode = Window.MODE_WINDOWED
@@ -118,5 +136,6 @@ func _save() -> void:
 	settings.set_value("display", "fullscreen", fullscreen)
 	settings.set_value("display", "window_width", window_size.x)
 	settings.set_value("display", "vsync", vsync)
+	settings.set_value("display", "zoom", zoom)
 	settings.save(Sounds.settings_path)
 	changed.emit()

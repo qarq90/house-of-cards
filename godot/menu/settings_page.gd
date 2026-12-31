@@ -10,7 +10,10 @@ extends Control
 
 func _ready() -> void:
 	if DisplaySettings.on_phone:
-		$Tabs.hide() # the display ones are for a window
+		for row: String in ["Fullscreen", "WindowSize", "VSync"]:
+			$Display.get_node(row).hide() # these are for a window
+		$Display/Zoom.size_flags_vertical = SIZE_SHRINK_BEGIN
+		$Display/Zoom.custom_minimum_size.y = 84
 	$Tabs/Sound.pressed.connect(_show_tab)
 	$Tabs/Display.pressed.connect(_show_tab)
 	$Reset.pressed.connect(_reset)
@@ -21,6 +24,7 @@ func _ready() -> void:
 	$Display/Fullscreen.toggled.connect(display.set_fullscreen)
 	$Display/VSync.toggled.connect(display.set_vsync)
 	$Display/WindowSize.stepped.connect(_step_window_size)
+	$Display/Zoom.stepped.connect(_step_zoom)
 	for button: Button in $Display.get_children():
 		button.pressed.connect(Sounds.play.bind("click"))
 	display.changed.connect(_update)
@@ -29,7 +33,8 @@ func _ready() -> void:
 func open() -> void:
 	_update()
 	show()
-	(($Sound if $Sound.visible else $Display).get_child(0) as Control).grab_focus()
+	var rows := ($Sound if $Sound.visible else $Display).get_children()
+	(rows.filter(func(row: Control) -> bool: return row.visible)[0] as Control).grab_focus()
 
 
 func _show_tab() -> void:
@@ -53,6 +58,7 @@ func _update() -> void:
 	size_card.modulate.a = 0.4 if DisplaySettings.fullscreen else 1.0
 	var pixels := DisplaySettings.window_size
 	size_card.get_node("State").text = "%d x %d" % [pixels.x, pixels.y]
+	$Display/Zoom/State.text = "%d%%" % DisplaySettings.zoom
 
 
 func _show_switch(card: MenuCard, on: bool) -> void:
@@ -69,9 +75,18 @@ func _step_window_size(by: int) -> void:
 	DisplaySettings.node.set_window_size(sizes[index])
 
 
+func _step_zoom(by: int) -> void:
+	var zooms := DisplaySettings.ZOOMS
+	var index := zooms.find(DisplaySettings.zoom)
+	DisplaySettings.node.set_zoom(zooms[posmod(index + by, zooms.size())])
+
+
 func _reset() -> void:
 	if $Display.visible:
 		Sounds.play("click")
+		DisplaySettings.node.set_zoom(DisplaySettings.usual_zoom())
+		if DisplaySettings.on_phone:
+			return
 		DisplaySettings.node.set_window_size(DisplaySettings.USUAL_SIZE)
 		DisplaySettings.node.set_fullscreen(false)
 		DisplaySettings.node.set_vsync(true)

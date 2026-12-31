@@ -23,6 +23,7 @@ const HOUSES := {"pvp": "gryffindor", "pve": "ravenclaw", "simulation": "hufflep
 static var open_page := ""
 
 var _page := ""
+var _back_aside := 0.0
 
 
 func _ready() -> void:
@@ -69,7 +70,10 @@ func _open(page: String) -> void:
 	$Modes.hide()
 	_show_title(page)
 	$Back.show()
-	$Back.position.x = 870 if page == "pve" else 660
+	# In the middle, or next to another button. ScreenLayout moves it a bit too.
+	var aside := 0.0 if page == "pve" else -210.0
+	$Back.position.x += aside - _back_aside
+	_back_aside = aside
 	if page == "pvp":
 		$PvpMenu.open("name" if open_page == "" else open_page)
 		return

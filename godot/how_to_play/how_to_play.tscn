@@ -77,4 +77,4 @@ offset_top = 994.0
 offset_right = 1050.0
 offset_bottom = 1054.0
 text = "Back"
-metadata/phone_grow = Vector4(-20, -10, 20, 14)
+metadata/large_grow = Vector4(-20, -10, 20, 14)

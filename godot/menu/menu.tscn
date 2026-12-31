@@ -206,7 +206,6 @@ vertical_alignment = 1
 theme_override_font_sizes/font_size = 23
 text = "Sound and display"
 horizontal_alignment = 2
-metadata/phone_text = "Sound volumes"
 
 [node name="Choices" type="VBoxContainer" parent="."]
 visible = false
@@ -242,7 +241,7 @@ offset_top = 18.0
 offset_bottom = -58.0
 theme_override_font_sizes/font_size = 28
 vertical_alignment = 1
-metadata/phone_grow = Vector4(-56, 0, 0, 0)
+metadata/large_grow = Vector4(-56, 0, 0, 0)
 
 [node name="Limit" type="Label" parent="Choices/One"]
 modulate = Color(1, 1, 1, 0.7)
@@ -255,7 +254,7 @@ offset_top = 64.0
 offset_bottom = -20.0
 theme_override_font_sizes/font_size = 22
 vertical_alignment = 1
-metadata/phone_grow = Vector4(-56, 0, 0, 0)
+metadata/large_grow = Vector4(-56, 0, 0, 0)
 
 [node name="Two" type="Button" parent="Choices"]
 layout_mode = 2
@@ -282,7 +281,7 @@ offset_top = 18.0
 offset_bottom = -58.0
 theme_override_font_sizes/font_size = 28
 vertical_alignment = 1
-metadata/phone_grow = Vector4(-56, 0, 0, 0)
+metadata/large_grow = Vector4(-56, 0, 0, 0)
 
 [node name="Limit" type="Label" parent="Choices/Two"]
 modulate = Color(1, 1, 1, 0.7)
@@ -295,7 +294,7 @@ offset_top = 64.0
 offset_bottom = -20.0
 theme_override_font_sizes/font_size = 22
 vertical_alignment = 1
-metadata/phone_grow = Vector4(-56, 0, 0, 0)
+metadata/large_grow = Vector4(-56, 0, 0, 0)
 
 [node name="Three" type="Button" parent="Choices"]
 layout_mode = 2
@@ -322,7 +321,7 @@ offset_top = 18.0
 offset_bottom = -58.0
 theme_override_font_sizes/font_size = 28
 vertical_alignment = 1
-metadata/phone_grow = Vector4(-56, 0, 0, 0)
+metadata/large_grow = Vector4(-56, 0, 0, 0)
 
 [node name="Limit" type="Label" parent="Choices/Three"]
 modulate = Color(1, 1, 1, 0.7)
@@ -335,7 +334,7 @@ offset_top = 64.0
 offset_bottom = -20.0
 theme_override_font_sizes/font_size = 22
 vertical_alignment = 1
-metadata/phone_grow = Vector4(-56, 0, 0, 0)
+metadata/large_grow = Vector4(-56, 0, 0, 0)
 
 [node name="SoundButton" type="Button" parent="." groups=["edge_right"]]
 layout_mode = 0
@@ -346,7 +345,7 @@ offset_bottom = 570.0
 focus_mode = 0
 flat = true
 script = ExtResource("sound")
-metadata/phone_scale = 1.7
+metadata/large_scale = 1.7
 
 [node name="Back" type="Button" parent="."]
 visible = false
@@ -356,7 +355,7 @@ offset_top = 876.0
 offset_right = 1050.0
 offset_bottom = 936.0
 text = "Back"
-metadata/phone_grow = Vector4(-20, -22, 20, 6)
+metadata/large_grow = Vector4(-20, -22, 20, 6)
 
 [node name="LimitPicker" parent="." instance=ExtResource("picker")]
 visible = false
@@ -365,7 +364,7 @@ offset_left = 300.0
 offset_top = 768.0
 offset_right = 1620.0
 offset_bottom = 832.0
-metadata/phone_grow = Vector4(0, -14, 0, 6)
+metadata/large_grow = Vector4(0, -14, 0, 6)
 
 [node name="SimulationSetup" parent="." instance=ExtResource("setup")]
 visible = false

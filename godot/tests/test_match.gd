@@ -361,8 +361,11 @@ func _check_settings() -> void:
 	if Sounds.volume("cards") != 100 or row.value != 100 or Sounds.is_muted():
 		_fail("Reset did not reset the volumes")
 	if DisplaySettings.on_phone:
-		if page.get_node("Tabs").visible:
-			_fail("a phone shows the display settings")
+		await _click(_center(page.get_node("Tabs/Display")))
+		await process_frame
+		if page.get_node("Display/Fullscreen").visible or page.get_node("Display/VSync").visible:
+			_fail("a phone shows the settings for a window")
+		await _check_zoom(page)
 		DisplaySettings.node.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 		await create_timer(0.5).timeout
 		if page.visible or not current_scene.get_node("Modes").visible:
@@ -374,6 +377,54 @@ func _check_settings() -> void:
 		_fail("Esc did not close the settings")
 
 
+## Goes through every zoom and back, clicking where the row is at that moment.
+func _check_zoom(page: SettingsPage) -> void:
+	var row: ChoiceCard = page.get_node("Display/Zoom")
+	var usual := DisplaySettings.zoom
+	var before := _look_of(current_scene)
+	for i in DisplaySettings.ZOOMS.size():
+		await _click(_center(row))
+		await process_frame
+		await _shot("zoom_%d" % DisplaySettings.zoom)
+		var zoom := DisplaySettings.zoom
+		var corners: Control = current_scene.get_node("Corners")
+		if not corners.get_global_rect().is_equal_approx(ScreenLayout.area):
+			_fail("at %d%% the corners are not in the corners" % zoom)
+		if zoom < 100 and ScreenLayout.area.size.x < 1920 * 100.0 / zoom - 1:
+			_fail("%d%% does not make the picture smaller" % zoom)
+		DisplaySettings.zoom = 0
+		DisplaySettings.load_settings()
+		if DisplaySettings.zoom != zoom:
+			_fail("%d%% was not saved" % zoom)
+	if DisplaySettings.zoom != usual:
+		_fail("going through every zoom does not end where it started")
+	var after := _look_of(current_scene)
+	for i in before.size():
+		if after[i] != before[i]:
+			_fail("after going through every zoom %s was %s" % [after[i], before[i]])
+	await _key(KEY_LEFT)
+	if DisplaySettings.zoom == usual:
+		_fail("the left arrow does not change the zoom")
+	await _click(_center(page.get_node("Reset")))
+	if DisplaySettings.zoom != usual:
+		_fail("Reset did not reset the zoom")
+
+
+## The place, font size and text of everything on screen. What is hidden only
+## gets its place when it is shown.
+func _look_of(node: Node) -> Array:
+	var look := []
+	if node is CanvasItem and not node.visible:
+		return look
+	if node is Control:
+		look.append([node.get_path(), node.position, node.size, node.scale])
+	if node is Label:
+		look.append([node.text, node.get_theme_font_size("font_size")])
+	for child in node.get_children():
+		look.append_array(_look_of(child))
+	return look
+
+
 ## Without a window only the choices are checked, not what the window does.
 func _check_display(page: SettingsPage) -> void:
 	var windowed := DisplayServer.get_name() != "headless"
@@ -382,6 +433,7 @@ func _check_display(page: SettingsPage) -> void:
 	if page.get_node("Sound").visible or not page.get_node("Display").visible:
 		_fail("the Display tab did not open")
 	await _shot("display")
+	await _check_zoom(page)
 	var card: ChoiceCard = page.get_node("Display/WindowSize")
 	var usual := DisplaySettings.window_size
 	await _click(_center(card))

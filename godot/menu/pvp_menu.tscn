@@ -212,7 +212,7 @@ theme_override_font_sizes/font_size = 28
 text = "Name of the game"
 horizontal_alignment = 0
 vertical_alignment = 1
-metadata/phone_text = "Game name"
+metadata/large_text = "Game name"
 
 [node name="Field" type="LineEdit" parent="Setup/Title"]
 layout_mode = 0
@@ -259,7 +259,7 @@ theme_override_font_sizes/font_size = 20
 text = "The most that can join. You can start with fewer."
 horizontal_alignment = 0
 vertical_alignment = 1
-metadata/phone_text = "You can start with fewer"
+metadata/large_text = "You can start with fewer"
 
 [node name="State" type="Label" parent="Setup/Size"]
 layout_mode = 1
@@ -309,7 +309,7 @@ theme_override_font_sizes/font_size = 20
 text = "The usual one is 21, 23 or 31 for 2, 3 or 4 players"
 horizontal_alignment = 0
 vertical_alignment = 1
-metadata/phone_text = "21, 23 or 31 for 2, 3 or 4 players"
+metadata/large_text = "21, 23 or 31 for 2, 3 or 4 players"
 
 [node name="State" type="Label" parent="Setup/Limit"]
 layout_mode = 1
@@ -546,4 +546,4 @@ offset_bottom = 936.0
 theme_override_colors/font_disabled_color = Color(0.5, 0.5, 0.5, 1)
 theme_override_styles/disabled = SubResource("disabled")
 text = "Find a game"
-metadata/phone_grow = Vector4(-20, -22, 20, 6)
+metadata/large_grow = Vector4(-20, -22, 20, 6)

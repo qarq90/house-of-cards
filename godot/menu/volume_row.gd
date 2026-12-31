@@ -26,7 +26,6 @@ var _dragging := false
 
 func _ready() -> void:
 	$Title.text = title
-	$Help.text = get_meta("phone_help", help) if DisplaySettings.on_phone else help
 	refresh()
 	value_changed.connect(_on_value_changed)
 	focus_entered.connect(_grow)
@@ -36,10 +35,12 @@ func _ready() -> void:
 	visibility_changed.connect(func() -> void: _dragging = false)
 
 
-## Shows the volume as it is now, without playing it.
+## Shows the volume as it is now, without playing it. Large text needs a
+## shorter explanation.
 func refresh() -> void:
 	set_value_no_signal(Sounds.volume(group))
 	$Percent.text = "%d%%" % value
+	$Help.text = get_meta("large_help", help) if DisplaySettings.zoom > 100 else help
 	queue_redraw()
 
 

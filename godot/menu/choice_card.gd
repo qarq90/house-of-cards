@@ -8,15 +8,15 @@ signal stepped(by: int)
 
 const ARROW := 9.0
 
-var _clicked := false # by the mouse, not with Enter
+var _click_x := INF # where the mouse or finger was, INF for Enter
 
 
 func _ready() -> void:
 	super()
 	pressed.connect(func() -> void:
-		var x: float = get_local_mouse_position().x - $State.position.x
-		var back: bool = _clicked and x > 0 and x < $State.size.x / 4
-		_clicked = false
+		var x: float = _click_x - $State.position.x
+		_click_x = INF
+		var back: bool = x > 0 and x < $State.size.x / 4
 		stepped.emit(-1 if back else 1))
 
 
@@ -24,7 +24,7 @@ func _gui_input(event: InputEvent) -> void:
 	if disabled:
 		return
 	if event is InputEventMouseButton:
-		_clicked = true
+		_click_x = event.position.x
 	elif event.is_action_pressed("ui_left"):
 		stepped.emit(-1)
 		accept_event()

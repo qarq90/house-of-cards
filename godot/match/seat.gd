@@ -80,12 +80,12 @@ func show_place(place: int) -> void:
 ## The icon stays in the corner. The hand and the names stay near the ring.
 func fit_screen() -> void:
 	if is_node_ready():
-		$Icon.position = _icon_home + _tip() - PhoneLayout.MIDDLE * corner
+		$Icon.position = _icon_home + _tip() - ScreenLayout.MIDDLE * corner
 		queue_redraw()
 
 
 func _tip() -> Vector2:
-	return PhoneLayout.area.position + PhoneLayout.area.size * corner
+	return ScreenLayout.area.position + ScreenLayout.area.size * corner
 
 
 func _draw() -> void:

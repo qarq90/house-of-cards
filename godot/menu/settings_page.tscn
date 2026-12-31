@@ -24,6 +24,7 @@ offset_top = 240.0
 offset_right = 1220.0
 offset_bottom = 300.0
 theme_override_constants/separation = 12
+metadata/large_grow = Vector4(0, -14, 0, -12)
 
 [node name="Sound" type="Button" parent="Tabs"]
 layout_mode = 2
@@ -77,7 +78,7 @@ offset_top = 324.0
 offset_right = 1460.0
 offset_bottom = 852.0
 theme_override_constants/separation = 10
-metadata/phone_grow = Vector4(0, -70, 0, -22)
+metadata/large_grow = Vector4(0, -18, 0, -8)
 
 [node name="Switch" type="Button" parent="Sound"]
 layout_mode = 2
@@ -145,7 +146,7 @@ group = "cards"
 house = "gryffindor"
 title = "Cards"
 help = "Dealing, drawing and playing"
-metadata/phone_help = "Dealing and playing"
+metadata/large_help = "Dealing and playing"
 
 [node name="Specials" parent="Sound" instance=ExtResource("row")]
 layout_mode = 2
@@ -154,7 +155,7 @@ group = "specials"
 house = "ravenclaw"
 title = "Special cards"
 help = "Hallows, Shield, Mirror, Echo, Swap"
-metadata/phone_help = "Shield, Swap and the others"
+metadata/large_help = "Shield, Swap and the others"
 
 [node name="Match" parent="Sound" instance=ExtResource("row")]
 layout_mode = 2
@@ -163,7 +164,7 @@ group = "match"
 house = "slytherin"
 title = "Match"
 help = "Points, turns, winning and losing"
-metadata/phone_help = "Points, winning and losing"
+metadata/large_help = "Points, winning and losing"
 
 [node name="Buttons" parent="Sound" instance=ExtResource("row")]
 layout_mode = 2
@@ -179,8 +180,9 @@ layout_mode = 0
 offset_left = 460.0
 offset_top = 324.0
 offset_right = 1460.0
-offset_bottom = 583.0
+offset_bottom = 673.0
 theme_override_constants/separation = 10
+metadata/large_grow = Vector4(0, -18, 0, 0)
 
 [node name="Fullscreen" type="Button" parent="Display"]
 layout_mode = 2
@@ -280,6 +282,57 @@ theme_override_font_sizes/font_size = 28
 text = "1440 x 810"
 horizontal_alignment = 1
 vertical_alignment = 1
+metadata/large_grow = Vector4(-36, 0, 20, 0)
+
+[node name="Zoom" type="Button" parent="Display"]
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("choice")
+house = "hufflepuff"
+
+[node name="Title" type="Label" parent="Display/Zoom"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 110.0
+offset_top = 8.0
+offset_right = 0.0
+offset_bottom = -36.0
+theme_override_font_sizes/font_size = 28
+text = "Zoom"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="Help" type="Label" parent="Display/Zoom"]
+modulate = Color(1, 1, 1, 0.7)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 110.0
+offset_top = 44.0
+offset_right = 0.0
+offset_bottom = -10.0
+theme_override_font_sizes/font_size = 20
+text = "How big text and buttons are"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="State" type="Label" parent="Display/Zoom"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 640.0
+offset_top = 0.0
+offset_right = -120.0
+offset_bottom = 0.0
+theme_override_font_sizes/font_size = 28
+text = "100%"
+horizontal_alignment = 1
+vertical_alignment = 1
+metadata/large_grow = Vector4(-36, 0, 20, 0)
 
 [node name="VSync" type="Button" parent="Display"]
 layout_mode = 2
@@ -338,4 +391,4 @@ offset_top = 876.0
 offset_right = 1260.0
 offset_bottom = 936.0
 text = "Reset sound"
-metadata/phone_grow = Vector4(-20, -22, 20, 6)
+metadata/large_grow = Vector4(-20, -22, 20, 6)
