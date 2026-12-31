@@ -117,6 +117,12 @@ func _start_match() -> void:
 	var tile: String = {"pve": "PvE", "simulation": "Simulation"}[_mode]
 	await _click(_center(current_scene.get_node("Modes/" + tile)))
 	await process_frame # the row of choices lays itself out
+	if _mode == "pve" and not Tutorial.was_offered():
+		await _shot("first_time")
+		await _click(_center(current_scene.get_node("FirstTime/No")))
+		await process_frame
+		if current_scene.get_node("FirstTime").visible or not Tutorial.was_offered():
+			_fail("the tutorial can't be turned down")
 	await _shot("choices")
 	if _mode == "simulation":
 		await _set_up_simulation(current_scene.get_node("SimulationSetup"))

@@ -38,6 +38,19 @@ func _ready() -> void:
 	$Back.focus_previous = $Back.get_path()
 
 
+## Shows a button for it. The pause menu doesn't have one.
+func offer_tutorial(start: Callable) -> void:
+	$Tutorial.show()
+	$Tutorial.pressed.connect(start)
+	for side in [SIDE_LEFT, SIDE_RIGHT]:
+		$Back.set_focus_neighbor(side, $Tutorial.get_path())
+		$Tutorial.set_focus_neighbor(side, $Back.get_path())
+	$Back.focus_next = $Tutorial.get_path()
+	$Back.focus_previous = $Tutorial.get_path()
+	$Tutorial.focus_next = $Back.get_path()
+	$Tutorial.focus_previous = $Back.get_path()
+
+
 func open() -> void:
 	if not _built: # not before, so that matches don't start slower
 		_built = true

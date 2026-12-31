@@ -32,7 +32,8 @@ const SEATS := {
 const SPEEDS := [["Slow", 0.6], ["Normal", 1.0], ["Fast", 2.5]]
 
 ## Set by the menu before this scene opens. Players go clockwise.
-## "pve" is you against bots, "pvp" is people on this network (see Room), and "simulation" is bots only.
+## "pve" is you against bots, "pvp" is people on this network (see Room),
+## "simulation" is bots only, and "tutorial" is the guided match (see Tutorial).
 static var mode := "pve"
 static var players: Array = ["you", "hedwig"]
 static var custom_names := {} ## the names of the people in PvP, by player id
@@ -53,6 +54,7 @@ var _turn := 0 # moves played so far
 var _timed := "" # whose clock is running
 var _time_left := 0.0
 var _skipping := false
+var _tutorial: Tutorial # only in that mode
 var _time_scale := 1.0 # what it was before a simulation changed it
 var _hovered: CardView
 var _held: CardView
@@ -87,12 +89,14 @@ func _ready() -> void:
 		button.pressed.connect(Sounds.play.bind("click"))
 	if mode == "pvp":
 		_set_up_network()
+	elif mode == "tutorial":
+		_set_up_tutorial()
 	else:
 		$HUD/End/Box/Buttons/Again.pressed.connect(get_tree().reload_current_scene)
 		$HUD/End/Box/Buttons/Menu.pressed.connect(_open_menu.bind(mode))
 	for id: String in players:
 		_hands[id] = []
-	if mode == "pve":
+	if mode in ["pve", "tutorial"]:
 		_viewer = "you"
 	elif mode == "simulation":
 		$HUD/Skip.position = Vector2(1400, 680)
@@ -121,6 +125,23 @@ func _set_up_network() -> void:
 	$HUD/End/Box/Buttons/Menu.pressed.connect(func() -> void:
 		room.leave()
 		_open_menu("find"))
+
+
+func _set_up_tutorial() -> void:
+	Tutorial.remember_offer()
+	players = Tutorial.PLAYERS
+	_tutorial = preload("res://match/tutorial.tscn").instantiate()
+	$HUD.add_child(_tutorial)
+	$HUD.move_child(_tutorial, $HUD/PauseButton.get_index())
+	$HUD/End/Box/Buttons/Again.text = "Play a real match"
+	$HUD/End/Box/Buttons/Again.pressed.connect(_open_menu.bind("pve"))
+	$HUD/End/Box/Buttons/Menu.text = "Main menu"
+	$HUD/End/Box/Buttons/Menu.pressed.connect(_open_menu.bind(""))
+
+
+## Whether the tutorial decides what is played now.
+func _is_guided() -> bool:
+	return _tutorial != null and _turn < Tutorial.FREE_FROM
 
 
 func _open_menu(page: String) -> void:
@@ -181,13 +202,15 @@ func _play_match() -> void:
 		options.limit = limit
 	if mode == "pvp":
 		options = Room.node.match_options
-	state = Rules.create_game(options)
+	state = Tutorial.create_state() if _tutorial else Rules.create_game(options)
 	await _deal()
 	while state.phase != "over" and not _skipping:
 		var player: String = Rules.current_player(state).id
 		for id: String in _seats:
 			_seats[id].set_active(id == player)
 		turn_started.emit()
+		if _tutorial:
+			await _tutorial.explain(_turn, _hands[_viewer])
 		var action: Dictionary
 		if mode == "pvp":
 			action = await _network_turn(player)
@@ -195,7 +218,10 @@ func _play_match() -> void:
 			action = await _ask_player()
 		else:
 			await _wait(0.7 if players.size() == 2 else 0.45)
-			action = Bot.choose_action(state, player)
+			action = Tutorial.action_for(state, _turn) if _is_guided() else Bot.choose_action(state, player)
+		if _tutorial:
+			_tutorial.hide()
+			Tutorial.choose_next_round(state, _turn)
 		_turn += 1
 		await _show_events(Rules.apply_action(state, action))
 	while state.phase != "over":
@@ -253,7 +279,8 @@ func _network_turn(player: String) -> Dictionary:
 
 func _ask_player() -> Dictionary:
 	_start_choice()
-	_start_clock(_viewer)
+	if not _is_guided():
+		_start_clock(_viewer)
 	var action: Dictionary = await action_chosen
 	_end_choice()
 	return action
@@ -268,9 +295,12 @@ func _start_choice() -> void:
 			if held > 0 else "Shuffle your deck before you draw two new cards.")
 		$HUD/Reshuffle/Box/Buttons/No.text = "Keep my hand" if held > 0 else "Just draw"
 		$HUD/Reshuffle.show()
-		$HUD/Reshuffle/Box/Buttons/Yes.grab_focus()
+		$HUD/Reshuffle/Box/Buttons/Yes.disabled = _is_guided()
+		($HUD/Reshuffle/Box/Buttons/No if _is_guided() else $HUD/Reshuffle/Box/Buttons/Yes).grab_focus()
 	else:
 		_my_turn = true
+		for view: CardView in _hands[_viewer]:
+			view.modulate = Color.WHITE if _may_play(view) else Color(1, 1, 1, 0.35)
 		if players.size() > 2 or mode == "pvp":
 			Sounds.play("turn")
 		if not DisplaySettings.on_phone: # a finger isn't anywhere yet
@@ -280,6 +310,8 @@ func _start_choice() -> void:
 func _end_choice() -> void:
 	_my_turn = false
 	_timed = ""
+	for view: CardView in _hands[_viewer]:
+		view.modulate = Color.WHITE
 	for id: String in _seats:
 		_seats[id].time_left = -1.0
 	$HUD/Reshuffle.hide()
@@ -333,8 +365,16 @@ func _choose_reshuffle(reshuffle: bool) -> void:
 	action_chosen.emit({"type": "reshuffle", "player": _viewer, "reshuffle": reshuffle})
 
 
+func _may_play(view: CardView) -> bool:
+	return not _is_guided() or view.card.id == Tutorial.MOVES[_turn]
+
+
 func _play(view: CardView) -> void:
 	_held = null
+	if not _may_play(view):
+		_arrange_hand(_viewer)
+		_tutorial.nudge()
+		return
 	action_chosen.emit({"type": "play", "player": _viewer, "card_id": view.card.id})
 
 

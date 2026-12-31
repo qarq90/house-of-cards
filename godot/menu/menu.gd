@@ -33,6 +33,9 @@ func _ready() -> void:
 	$Modes/Settings.pressed.connect(_open.bind("settings"))
 	$Modes/HowTo.pressed.connect($HowToPlay.open)
 	$HowToPlay.closed.connect($Modes/HowTo.grab_focus)
+	$HowToPlay.offer_tutorial(_start_tutorial)
+	$FirstTime/Yes.pressed.connect(_start_tutorial)
+	$FirstTime/No.pressed.connect(_skip_tutorial)
 	$Back.pressed.connect(_go_back)
 	for button: Button in $Modes.get_children() + [$Back]:
 		button.pressed.connect(Sounds.play.bind("click"))
@@ -84,6 +87,11 @@ func _open(page: String) -> void:
 		$SettingsPage.open()
 		return
 	$Prompt.show()
+	if page == "pve" and not Tutorial.was_offered():
+		$Prompt.text = "First time playing?"
+		$FirstTime.show()
+		$FirstTime/Yes.grab_focus()
+		return
 	$Choices.show()
 	$LimitPicker.show()
 	$LimitPicker.mode = page
@@ -97,11 +105,24 @@ func _open(page: String) -> void:
 	$Choices.get_child(0).grab_focus()
 
 
+func _start_tutorial() -> void:
+	Sounds.play("click")
+	_page = "tutorial"
+	_start(Tutorial.PLAYERS, Tutorial.LIMIT)
+
+
+func _skip_tutorial() -> void:
+	Sounds.play("click")
+	Tutorial.remember_offer()
+	$FirstTime.hide()
+	_open("pve")
+
+
 func _go_back() -> void:
 	if $PvpMenu.visible and $PvpMenu.go_back():
 		return
 	for node: Control in [
-			$Prompt, $Choices, $LimitPicker, $SimulationSetup, $SettingsPage, $PvpMenu, $Back]:
+			$Prompt, $FirstTime, $Choices, $LimitPicker, $SimulationSetup, $SettingsPage, $PvpMenu, $Back]:
 		node.hide()
 	$Modes.show()
 	_show_title("")

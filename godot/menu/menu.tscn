@@ -336,6 +336,77 @@ theme_override_font_sizes/font_size = 22
 vertical_alignment = 1
 metadata/large_grow = Vector4(-56, 0, 0, 0)
 
+[node name="FirstTime" type="VBoxContainer" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 540.0
+offset_top = 350.0
+offset_right = 1380.0
+offset_bottom = 630.0
+theme_override_constants/separation = 20
+
+[node name="Yes" type="Button" parent="FirstTime"]
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("card")
+house = "ravenclaw"
+
+[node name="Title" type="Label" parent="FirstTime/Yes"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 140.0
+offset_top = 18.0
+offset_bottom = -58.0
+theme_override_font_sizes/font_size = 32
+text = "Teach me"
+vertical_alignment = 1
+
+[node name="Help" type="Label" parent="FirstTime/Yes"]
+modulate = Color(1, 1, 1, 0.7)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 140.0
+offset_top = 66.0
+offset_bottom = -20.0
+theme_override_font_sizes/font_size = 23
+text = "A short match that explains the cards"
+vertical_alignment = 1
+
+[node name="No" type="Button" parent="FirstTime"]
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("card")
+house = "ravenclaw"
+
+[node name="Title" type="Label" parent="FirstTime/No"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 140.0
+offset_top = 18.0
+offset_bottom = -58.0
+theme_override_font_sizes/font_size = 32
+text = "I know the rules"
+vertical_alignment = 1
+
+[node name="Help" type="Label" parent="FirstTime/No"]
+modulate = Color(1, 1, 1, 0.7)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 140.0
+offset_top = 66.0
+offset_bottom = -20.0
+theme_override_font_sizes/font_size = 23
+text = "Straight to picking who you play"
+vertical_alignment = 1
+
 [node name="SoundButton" type="Button" parent="." groups=["edge_right"]]
 layout_mode = 0
 offset_left = 1836.0

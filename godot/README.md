@@ -12,7 +12,7 @@ the volumes, the window size and the zoom.
 | Folder | Contents |
 | --- | --- |
 | `rules/` | The rules and the four bots, ported from `../rules`. They know nothing about the scene. |
-| `match/` | The scene. `match.gd` shows the events the rules return and collects your moves. Each player has a seat; move things around in `match.tscn`. |
+| `match/` | The scene. `match.gd` shows the events the rules return and collects your moves. Each player has a seat; move things around in `match.tscn`. `tutorial.gd` has the cards, moves and texts of the guided first match. |
 | `menu/` | The start screen, where you pick a mode and who plays. `pvp_menu.gd` has the PvP pages: your name, the games on the network, setting one up and the lobby. `limit_picker.gd` is the row of limits in the other modes. `settings_page.gd` has the sound and display settings, with a `volume_row.gd` for each volume. `display_settings.gd` applies and saves the display ones. `menu_card.gd` draws the buttons and `house_corners.gd` the corners of the screen. |
 | `network/` | PvP. `game_finder.gd` finds the games on the network, and `room.gd` connects the players and passes on their moves. |
 | `how_to_play/` | The rules page, opened from the start screen and the pause menu. `rule_pictures.gd` builds its pictures, and works out their sums with the real rules. |
@@ -33,6 +33,9 @@ every step. After changing a rule, change it in both places and record again wit
 `test_match.gd` plays a whole match with mouse and keyboard input, starting from
 the menu. Give it a mode (`pve` or `simulation`), the number of players
 and a seed. With an even seed it uses Skip to results.
+
+`test_tutorial.gd` plays the guided first match and checks the sums its texts
+mention. Give it a seed: even starts from PvE, odd from How to Play.
 
 `test_pvp.gd` is one player in a PvP game. Start it once for the host and once for
 each guest, at the same time and with the same number of players and seed:
