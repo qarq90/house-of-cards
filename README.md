@@ -11,6 +11,7 @@ there to ruin somebody's evening.
 | | Download | Then |
 | --- | --- | --- |
 | **Windows** (64-bit) | [House of Cards (Windows).zip](<downloads/House of Cards (Windows).zip>) | Unzip it and run `House of Cards.exe`. Windows may warn you that it doesn't know the publisher. |
+| **iPhone, iPad** or any browser | [houseofcards.vercel.app](https://houseofcards.vercel.app/) | On an iPhone, open it in Safari and tap Share, then Add to Home Screen. No PvP. |
 | **Android** 7 or newer | [House of Cards.apk](<downloads/House of Cards.apk>) | Open it on your phone, and allow installing apps from there when Android asks. |
 
 The latest version is 1.4. [What changed](docs/changelog.md)
@@ -63,6 +64,7 @@ on each other.
 | [`rules/`](rules/README.md) | The rules and bots in plain JavaScript, with the tests that define them |
 | `docs/` | The documentation |
 | `downloads/` | The latest Windows and Android builds |
+| `public/game/` | The latest browser build, which Vercel puts online |
 | `app.py`, `templates/`, `static/` | The original web version, made with Flask |
 | `misc/` | The decision tables Hedwig plays by |
 | [`game-rules.md`](game-rules.md) | The original rules on paper. The game has moved on since. |
@@ -71,8 +73,8 @@ on each other.
 ## The web version
 
 The first version ran in the browser, and it's still here as it was. It is
-online at [houseofcards.vercel.app](https://houseofcards.vercel.app/), or run it
-yourself:
+online at [houseofcards.vercel.app/?classic](https://houseofcards.vercel.app/?classic),
+or run it yourself:
 
 ```
 pip install -r requirements.txt

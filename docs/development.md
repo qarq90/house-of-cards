@@ -67,10 +67,14 @@ games between all four and shows how often each one wins. 25% is perfectly even.
 
 1. Raise `version/code` and `version/name` in `godot/export_presets.cfg`. Android only
    installs an update over the old app if the code went up.
-2. Build both versions as described in [`godot/README.md`](../godot/README.md#builds).
+2. Build all versions as described in [`godot/README.md`](../godot/README.md#builds).
 3. Copy the APK to `downloads/`, and the `.exe` in a zip, because GitHub refuses files
    over 100 MB.
-4. Add the version to the [changelog](changelog.md) and to the main README.
+4. Copy everything in `godot/build/web` to `public/game/`. Vercel puts it online at
+   [houseofcards.vercel.app](https://houseofcards.vercel.app/) when `master` is pushed,
+   and makes a preview of other branches. `vercel.json` sends visitors to the new game,
+   except from the first web version, which is at `/?classic`.
+5. Add the version to the [changelog](changelog.md) and to the main README.
 
 Good to know:
 

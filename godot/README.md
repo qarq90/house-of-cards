@@ -76,3 +76,15 @@ Editor Settings > Export > Android. An update only installs over the old app if
 it is signed with the same keystore, and has a higher `version/code` in
 `export_presets.cfg`. `DisplaySettings.on_phone` is where the game differs, and
 it starts with the largest zoom, which `screen_layout.gd` applies.
+
+```
+mkdir -p build/web
+godot --headless --export-release Web build/web/index.html
+```
+
+This creates the browser version, for iPhones too. Put everything in `build/web` on a
+website with HTTPS: it doesn't start from a file on your disk. To try it on your own
+computer, run `python -m http.server --directory build/web` and open
+<http://localhost:8000>. `web/shell.html` is the page around the game, and
+`DisplaySettings.in_browser` is where the game differs. There is no PvP, because
+browsers can't use UDP.

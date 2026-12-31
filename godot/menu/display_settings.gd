@@ -3,7 +3,8 @@ extends Node
 ## Fullscreen, the window size, the zoom and VSync, kept in the same file as the
 ## sound settings. F11 switches fullscreen in every scene. A phone is always
 ## fullscreen, so it only has the zoom, and its back button does the same as Esc.
-## See also ScreenLayout.
+## See also ScreenLayout. In a browser there is no window to change, and no PvP:
+## browsers can't open the connections it needs.
 
 signal changed
 
@@ -16,7 +17,8 @@ const ZOOMS: Array[int] = [80, 90, 100, 110, 120]
 const TITLE_BAR := 32 ## roughly, so that a window's title bar stays on screen
 const MAX_FPS := 240 ## without VSync. More only makes the computer hot.
 
-static var on_phone := OS.has_feature("mobile") ## the tests set it too
+static var in_browser := OS.has_feature("web") ## the tests set these two as well
+static var on_phone := _is_phone()
 static var fullscreen := false
 static var window_size := USUAL_SIZE
 static var vsync := true
@@ -35,6 +37,12 @@ static func start(tree: SceneTree) -> void:
 	tree.root.add_child.call_deferred(node)
 	load_settings()
 	node._layout = ScreenLayout.start(tree)
+
+
+## A tablet from Apple says that it is a Mac, but a Mac has no touchscreen.
+static func _is_phone() -> bool:
+	return (OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
+		or (OS.has_feature("web_macos") and DisplayServer.is_touchscreen_available()))
 
 
 ## A phone is small, so it starts with the largest.
@@ -63,6 +71,10 @@ static func load_settings() -> void:
 
 
 func _ready() -> void:
+	if in_browser:
+		fullscreen = false # it needs a click first
+		get_window().size_changed.connect(_notice_fullscreen)
+		return
 	if on_phone:
 		return
 	if vsync == false:
@@ -84,7 +96,8 @@ func _notification(what: int) -> void:
 
 ## Not _unhandled_input: it should also work while typing a name.
 func _input(event: InputEvent) -> void:
-	if not on_phone and event is InputEventKey and event.keycode == KEY_F11 and event.pressed and not event.echo:
+	# A browser has its own F11.
+	if not on_phone and not in_browser and event is InputEventKey and event.keycode == KEY_F11 and event.pressed and not event.echo:
 		get_viewport().set_input_as_handled()
 		set_fullscreen(not fullscreen)
 
@@ -96,6 +109,14 @@ func set_fullscreen(on: bool) -> void:
 	else:
 		_apply_size()
 	_save()
+
+
+## The browser can leave fullscreen by itself, with Esc.
+func _notice_fullscreen() -> void:
+	var now := get_window().mode == Window.MODE_FULLSCREEN
+	if now != fullscreen:
+		fullscreen = now
+		changed.emit()
 
 
 func set_window_size(size: Vector2i) -> void:
@@ -120,6 +141,8 @@ func set_zoom(percent: int) -> void:
 func _apply_size() -> void:
 	var window := get_window()
 	window.mode = Window.MODE_WINDOWED
+	if in_browser:
+		return
 	window.size = window_size
 	window.move_to_center()
 

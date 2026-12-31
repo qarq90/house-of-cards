@@ -92,6 +92,7 @@ static func start(tree: SceneTree) -> void:
 	stream.polyphony = 32
 	_player = AudioStreamPlayer.new()
 	_player.stream = stream
+	_player.playback_type = AudioServer.PLAYBACK_TYPE_STREAM # a browser can't do this otherwise
 	_player.volume_db = -4.0 # room for sounds that overlap
 	_player.autoplay = true
 	_player.process_mode = Node.PROCESS_MODE_ALWAYS # for the pause menu

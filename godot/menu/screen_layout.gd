@@ -27,7 +27,7 @@ var _large := 0.0 # 0 for the usual size, 1 for the largest
 
 static func start(tree: SceneTree) -> ScreenLayout:
 	var layout := ScreenLayout.new()
-	if DisplaySettings.on_phone:
+	if DisplaySettings.on_phone or DisplaySettings.in_browser:
 		tree.root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	tree.root.size_changed.connect(layout._fit_screen.bind(tree.root))
 	tree.node_added.connect(layout._set_up)
@@ -53,6 +53,8 @@ func _measure(window: Window) -> void:
 	if OS.has_feature("mobile") and safe.size.x > 0:
 		# Turning the phone around puts the camera on the other side.
 		hole = maxf(safe.position.x, window.size.x - safe.end.x) * area.size.x / window.size.x
+	elif OS.has_feature("web"):
+		hole = area.size.x * float(JavaScriptBridge.eval("cameraShare()", true)) # in web/shell.html
 	_right_shift = margin.x - maxf(EDGE * _large, hole)
 
 

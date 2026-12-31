@@ -14,6 +14,9 @@ func _ready() -> void:
 			$Display.get_node(row).hide() # these are for a window
 		$Display/Zoom.size_flags_vertical = SIZE_SHRINK_BEGIN
 		$Display/Zoom.custom_minimum_size.y = 84
+	elif DisplaySettings.in_browser:
+		$Display/WindowSize.hide()
+		$Display/VSync.hide()
 	$Tabs/Sound.pressed.connect(_show_tab)
 	$Tabs/Display.pressed.connect(_show_tab)
 	$Reset.pressed.connect(_reset)
@@ -87,8 +90,10 @@ func _reset() -> void:
 		DisplaySettings.node.set_zoom(DisplaySettings.usual_zoom())
 		if DisplaySettings.on_phone:
 			return
-		DisplaySettings.node.set_window_size(DisplaySettings.USUAL_SIZE)
 		DisplaySettings.node.set_fullscreen(false)
+		if DisplaySettings.in_browser:
+			return
+		DisplaySettings.node.set_window_size(DisplaySettings.USUAL_SIZE)
 		DisplaySettings.node.set_vsync(true)
 		return
 	for row: VolumeRow in _volumes:

@@ -388,8 +388,9 @@ func _build() -> void:
 		["trevor", "In no hurry. Plays whatever he has held the longest, unless his new number is a lot higher. Never bothers to reshuffle."]].map(func(bot: Array) -> Control: return _bot(bot[0], bot[1])), 4)
 
 	_heading("Ways to play", "gryffindor")
+	var where := " You need the Windows or Android version for this." if DisplaySettings.in_browser else ""
 	_columns([
-		_titled("PvP", "gryffindor", "Two to four people on the same network, each on their own device. One sets up a game, and the others find it in the list and join. If someone leaves halfway, a bot takes over their cards."),
+		_titled("PvP", "gryffindor", "Two to four people on the same network, each on their own device. One sets up a game, and the others find it in the list and join. If someone leaves halfway, a bot takes over their cards." + where),
 		_titled("PvE", "ravenclaw", "Just you against one, two or three bots. Once you're out, you can skip ahead to the results."),
 		_titled("Simulation", "hufflepuff", "Put your feet up and let the bots fight it out, all cards face up. You can speed them up, too."),
 	], 3)

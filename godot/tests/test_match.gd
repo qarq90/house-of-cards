@@ -3,6 +3,7 @@ extends SceneTree
 ## and checks that the cards on screen agree with the rules after every move.
 ## godot --headless --script res://tests/test_match.gd -- <mode> <players> <seed> [folder] [phone]
 ## The mode is pve or simulation, with 2 to 4 players. For PvP see test_pvp.gd.
+## With "web" added at the end as well, it acts as it does in a browser.
 ## With "phone" the game acts as it does on Android.
 ## With a folder it saves screenshots there, which needs a window: no --headless.
 
@@ -19,6 +20,9 @@ var _shot_count := 0
 
 func _init() -> void:
 	var arguments := Array(OS.get_cmdline_user_args())
+	if "web" in arguments:
+		DisplaySettings.in_browser = true
+		arguments.erase("web")
 	if "phone" in arguments:
 		DisplaySettings.on_phone = true
 		arguments.erase("phone")
@@ -41,6 +45,8 @@ func _run() -> void:
 	change_scene_to_file("res://menu/menu.tscn")
 	await create_timer(1.0).timeout
 	await _shot("menu")
+	if current_scene.get_node("Modes/PvP").visible == DisplaySettings.in_browser:
+		_fail("PvP should only be missing in a browser")
 	await _check_mute()
 	await _check_settings()
 	await _check_rules_page()
@@ -423,7 +429,7 @@ func _check_zoom(page: SettingsPage) -> void:
 		_fail("going through every zoom does not end where it started")
 	var after := _look_of(current_scene)
 	for i in before.size():
-		if after[i] != before[i]:
+		if str(after[i]) != str(before[i]): # not exact: moving there and back rounds
 			_fail("after going through every zoom %s was %s" % [after[i], before[i]])
 	await _key(KEY_LEFT)
 	if DisplaySettings.zoom == usual:
@@ -457,6 +463,10 @@ func _check_display(page: SettingsPage) -> void:
 		_fail("the Display tab did not open")
 	await _shot("display")
 	await _check_zoom(page)
+	if DisplaySettings.in_browser:
+		if page.get_node("Display/WindowSize").visible or page.get_node("Display/VSync").visible:
+			_fail("a browser shows the settings for a window")
+		return
 	var card: ChoiceCard = page.get_node("Display/WindowSize")
 	var usual := DisplaySettings.window_size
 	await _click(_center(card))

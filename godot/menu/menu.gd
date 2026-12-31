@@ -27,6 +27,7 @@ var _back_aside := 0.0
 
 
 func _ready() -> void:
+	$Modes/PvP.visible = not DisplaySettings.in_browser
 	$Modes/PvP.pressed.connect(_open.bind("pvp"))
 	$Modes/PvE.pressed.connect(_open.bind("pve"))
 	$Modes/Simulation.pressed.connect(_open.bind("simulation"))
@@ -55,7 +56,7 @@ func _ready() -> void:
 	elif open_page != "":
 		_open(open_page)
 	else:
-		$Modes/PvP.grab_focus()
+		($Modes/PvE if DisplaySettings.in_browser else $Modes/PvP).grab_focus()
 	open_page = ""
 
 
@@ -64,7 +65,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if _page != "":
 		_go_back()
-	elif DisplaySettings.on_phone: # the back button
+	elif DisplaySettings.on_phone and not DisplaySettings.in_browser: # the back button
 		get_tree().quit()
 
 

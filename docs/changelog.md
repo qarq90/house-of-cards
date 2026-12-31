@@ -4,6 +4,11 @@
 
 All of these were made on 31 December 2026.
 
+### Web version
+
+- Runs in a browser, also on an iPhone or iPad. Without PvP, because browsers can't open
+  the connections it needs.
+
 ### 1.4
 
 - Mirror works differently: it makes the next card count as the last number, instead
