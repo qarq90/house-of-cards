@@ -95,9 +95,9 @@ Median turns over 300 games between Hedwigs, 10 cards each:
 
 | Players | Limit | Until someone wins | Until one player is left |
 | --- | --- | --- | --- |
-| 2 | 19 | 36 | 36 |
-| 2 | 21 | 31 | 31 |
-| 3 | 21 | 66 | 112 |
-| 3 | 23 | 57 | 85 |
-| 4 | 27 | 82 | 151 |
-| 4 | 31 | 69 | 111 |
+| 2 | 19 | 35 | 35 |
+| 2 | 21 | 29 | 29 |
+| 3 | 21 | 57 | 99 |
+| 3 | 23 | 52 | 77 |
+| 4 | 27 | 78 | 136 |
+| 4 | 31 | 66 | 107 |

@@ -4,6 +4,9 @@ Matches for two to four players, made with Godot 4.8: PvE against bots, PvP
 against others on the same network, or a simulation where you watch bots play.
 Open this folder in Godot and press F5.
 
+This page is about the folders, tests and builds. [How it fits together](../docs/architecture.md)
+and [working on the game](../docs/development.md) are in `docs/`.
+
 **Controls:** click a card, drag it onto the ring, or press 1 or 2. Hover
 over a card and the ring shows where the sum would land. M turns the sound on or off,
 F11 switches to fullscreen and back, and Esc pauses. Settings in the menu has
@@ -15,7 +18,7 @@ the volumes, the window size and the zoom.
 | `match/` | The scene. `match.gd` shows the events the rules return and collects your moves. Each player has a seat; move things around in `match.tscn`. `tutorial.gd` has the cards, moves and texts of the guided first match. |
 | `menu/` | The start screen, where you pick a mode and who plays. `pvp_menu.gd` has the PvP pages: your name, the games on the network, setting one up and the lobby. `limit_picker.gd` is the row of limits in the other modes. `settings_page.gd` has the sound and display settings, with a `volume_row.gd` for each volume. `display_settings.gd` applies and saves the display ones. `menu_card.gd` draws the buttons and `house_corners.gd` the corners of the screen. |
 | `network/` | PvP. `game_finder.gd` finds the games on the network, and `room.gd` connects the players and passes on their moves. |
-| `how_to_play/` | The rules page, opened from the start screen and the pause menu. `rule_pictures.gd` builds its pictures, and works out their sums with the real rules. |
+| `how_to_play/` | The rules page, opened from the start screen and the pause menu. `rule_pictures.gd` builds its pictures, and works out their sums with the real rules. `rule_band.gd` draws the slanted sections. |
 | `sound/` | Playing sounds, their volumes, and the mute button. A new sound goes in one of the groups in `sounds.gd`. |
 | `tools/` | `make-sounds.js` creates every sound in `assets/sounds`. `make-table-picture.gd` takes the picture of the table for the rules page. |
 | `assets/` | Copies of the card art, icons and font from `../static`, and the sounds. |

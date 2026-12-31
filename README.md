@@ -1,71 +1,94 @@
+# House of Cards
 
-<img width="1870" height="1000" alt="image" src="https://github.com/user-attachments/assets/e5500483-ba0c-4b38-abe7-6b5165d9ad7a" />
+A fast card game for two to four players. Get rid of all your cards before
+everyone else does, without pushing the sum over the limit. Special cards are
+there to ruin somebody's evening.
 
+![A match with four players](docs/images/match.jpg)
 
-### A strategic multiplayer card game where players compete to be the first to empty their personal deck by playing numerical and special cards, while managing their hand and avoiding exceeding the limit.
+## Play it
 
-#### Components :
+| | Download | Then |
+| --- | --- | --- |
+| **Windows** (64-bit) | [House of Cards (Windows).zip](<downloads/House of Cards (Windows).zip>) | Unzip it and run `House of Cards.exe`. Windows may warn you that it doesn't know the publisher. |
+| **Android** 7 or newer | [House of Cards.apk](<downloads/House of Cards.apk>) | Open it on your phone, and allow installing apps from there when Android asks. |
 
-- Total 100 cards divided into Numericals and Specials.
-    - 80 Numerical cards: 4 houses (Gryffindor, Ravenclaw, Hufflepuff, Slytherin).
-        - Each house has 2 copies of numbers 0–9.
+The latest version is 1.4. [What changed](docs/changelog.md)
 
-    - 20 Special cards: 4 per house (Hallows, Shield, Echo, Mirror, Swap)
-        - Hallows : Instantly hit the limit; others draw two, you reshuffle.
-        - Shield : Cancels the effect of Echo or Mirror just played.
-        - Echo : Next number card played counts double toward the sum.
-        - Mirror : Add the same number as the last played number card.
-        - Swap : Swap one hand card with the top card of your deck.
+There are four ways to play:
 
-    - House Effect: The game will track which house card a player has played. If the same house card is played 3 consecutive times
-      in the same round by the same player, the player can remove/discard one of the two cards in thier hands back in to the leftover deck (not personal deck).
+- **PvE:** you against one, two or three bots.
+- **PvP:** two to four people on the same network, each on their own device.
+  Phones and computers can play together, if they have the same version.
+- **Simulation:** sit back and watch the bots play each other.
+- **Learn by playing:** a guided first match that explains each card when you
+  need it. You find it under How to.
 
-#### Setup :
+## The rules in one minute
 
-    1. Choose player count (2–4).
-    2. Set limit based on players:
-        - 2 players → limit = 19 || 21
-        - 3 players → limit = 21 || 23
-        - 4 players → limit = 27 || 31
-    3. Distribute each player x cards:
-        - 2 players → x = 15 || 10 each
-        - 3 players → x = 12 || 10 each
-        - 4 players → x = 10 each
-        The rest form the leftover deck.
-        The number of cards or limit can be decided by players before the game starts, but the total number of cards distributed at the beginning must be less than 60 to ensure enough cards in the leftover deck for gameplay.
-    4. Each player looks at their cards once, then shuffles and places them face down as their personal deck.
-    5. Finally each player draws the top two cards to form their hand. The rest stay face down beside them.
+You have ten cards: two in your hand, the rest face down in your deck. On your
+turn you play one, and draw back up to two. Numbers are added to the sum on the
+table.
 
-#### Round Play :
+- **Hit the limit exactly** and everyone else picks up two cards.
+- **Go over it** and you pick up as many cards as the number you played.
+- **Run out of cards** and you're out, which is the point. First one out wins.
 
-    1. Start of round: Draw one random card from leftover deck, reveal it, and add its value to current sum. Place this card in a round discard pile.
-    2. Turn order: Play proceeds clockwise.
-    3. On your turn, play one card from your hand face up to the round discard pile, add its value to current sum, then check:
+| Special | What it does |
+| --- | --- |
+| Hallows | The sum jumps straight to the limit. |
+| Shield | Cancels an Echo or a Mirror. |
+| Mirror | The next card counts as the last number, whatever is printed on it. |
+| Echo | The next number counts double. |
+| Swap | Puts your other card under your deck and gives you a new one. |
 
-#### Sum Check :
+The [full rules](docs/rules.md) cover every case, including special cards played
+on each other.
 
-- Sum < limit: Next player plays.
-- Sum = limit:  
-  → All other players draw extra 2 cards each from leftover deck without looking and add them to their personal deck.  
-  → The player who exactly hit limit may choose reshuffle their personal deck but will not draw 2 new cards, instead after shuffling will pick two from their set (rest remain face down).  
-  → New round begins.
-- Sum > limit:  
-  → The player who exceeded draws cards equal to the value they just played from leftover deck, adds them to personal deck.  
-  → This player can may choose reshuffle their personal deck, and after shuffling will pick two from their set (rest remain face down).
-  → This player will begin the new round.
+## Documentation
 
-#### Starting a New Round :
+| Document | Read it to |
+| --- | --- |
+| [Rules](docs/rules.md) | Look up exactly what happens |
+| [Dev story](docs/dev-story.md) | Find out how the game came to be |
+| [Architecture](docs/architecture.md) | Understand how the code fits together |
+| [Development](docs/development.md) | Run, change, test and build the game |
+| [Changelog](docs/changelog.md) | See what each version added |
 
-    1. Move all cards in round discard pile to the bottom of the leftover deck.
-    2. Reset current sum = 0.
-    3. Draw a new starting card from leftover deck (as above).
-    4. Players do not draw new hands unless specified above — they keep playing with cards in hand until they need to draw from personal deck.
+## What is in this repository
 
-#### Drawing Cards into Hand :
+| Folder | Contents |
+| --- | --- |
+| [`godot/`](godot/README.md) | The game itself, made with Godot 4.8 |
+| [`rules/`](rules/README.md) | The rules and bots in plain JavaScript, with the tests that define them |
+| `docs/` | The documentation |
+| `downloads/` | The latest Windows and Android builds |
+| `app.py`, `templates/`, `static/` | The original web version, made with Flask |
+| `misc/` | The decision tables Hedwig plays by |
+| [`game-rules.md`](game-rules.md) | The original rules on paper. The game has moved on since. |
+| [`project-logs.md`](project-logs.md) | The log of the web version, January to April 2026 |
 
-- Whenever a card is played from your hand, pick the top card from your personal deck into your hand.
-- If personal deck runs out, you cannot draw more — last cards in hand are your final plays, hinting that you are closer to victory.
+## The web version
 
-#### Winning :
+The first version ran in the browser, and it's still here as it was. It is
+online at [houseofcards.vercel.app](https://houseofcards.vercel.app/), or run it
+yourself:
 
-- The first player to play all cards from their personal deck and hand finishes first and so on.
+```
+pip install -r requirements.txt
+python app.py
+```
+
+Then open <http://localhost:8080>. It has PvE and Simulation, and it plays by
+[slightly different rules](rules/README.md#differences-from-the-web-game). It
+runs in debug mode and is reachable from your whole network, so only do this on
+a network you trust.
+
+## Credits
+
+The cards and icons were designed for this game. The title font is Harry P, a
+fan-made font. Every sound is generated by a
+[script in this repository](godot/tools/make-sounds.js).
+
+This is a fan project. It isn't connected to or approved by the owners of Harry
+Potter, and the names and symbols from it belong to them.
