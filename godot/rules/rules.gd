@@ -44,8 +44,8 @@ static func create_game(options: Dictionary) -> Dictionary:
 		"round": 0,
 		"sum": 0,
 		"multiplier": 1, # doubled by each Echo
-		"last_number": -1, # printed value Mirror would copy, -1 for none
-		"undoable_mirror": -1, # amount Shield would take back, -1 for none
+		"last_number": -1, # what the last number counted as, for Mirror; -1 for none
+		"mirrored": -1, # what a waiting Mirror makes the next card count as, -1 for none
 		"current": 0,
 		"players": [],
 		"leftover": Cards.create_deck(),
@@ -99,18 +99,16 @@ static func is_finished(player: Dictionary) -> bool:
 
 ## What the sum would become if this card were played now.
 static func sum_after(card: Dictionary, table: Dictionary) -> int:
-	if card.type == "number":
-		return table.sum + card.value * table.multiplier
-	match card.name:
-		"hallows":
-			return table.limit
-		"mirror":
-			return table.sum + maxi(table.last_number, 0)
-		"shield":
-			# Takes back a Mirror only when there is no Echo to cancel.
-			if table.multiplier == 1:
-				return table.sum - maxi(table.get("undoable_mirror", 0), 0)
-	return table.sum
+	if card.name == "hallows":
+		return table.limit
+	if card.name == "shield" or card.name == "mirror":
+		return table.sum
+	return table.sum + counts_as(card, table) * table.multiplier
+
+
+## A waiting Mirror decides what the next card counts as.
+static func counts_as(card: Dictionary, table: Dictionary) -> int:
+	return table.mirrored if table.mirrored >= 0 else card.value
 
 
 static func _play_card(state: Dictionary, card_id: String, events: Array) -> void:
@@ -121,42 +119,47 @@ static func _play_card(state: Dictionary, card_id: String, events: Array) -> voi
 	state.discard.append(card)
 	events.append({"type": "played", "player": player.id, "card": card})
 
-	# Only a Mirror played immediately before a Shield can be taken back.
-	var mirrored: int = state.undoable_mirror
-	state.undoable_mirror = -1
-	var penalty: int = card.value
-
-	if card.type == "number":
-		state.sum += card.value * state.multiplier
-		state.multiplier = 1
-		state.last_number = card.value
-	else:
-		match card.name:
-			"echo":
+	var number := counts_as(card, state)
+	match card.name:
+		"hallows":
+			state.sum = state.limit
+			state.multiplier = 1
+			state.mirrored = -1
+		"shield":
+			var cancelled := ""
+			if state.multiplier > 1:
+				cancelled = "echo"
+			elif state.mirrored >= 0:
+				cancelled = "mirror"
+			state.multiplier = 1
+			state.mirrored = -1
+			events.append({"type": "shielded", "player": player.id, "cancelled": cancelled})
+		"mirror":
+			# It uses up any Echo. Two Mirrors cancel each other. With no number
+			# yet, there is nothing to copy.
+			state.multiplier = 1
+			state.mirrored = state.last_number if state.mirrored < 0 else -1
+		_:
+			# On a Mirror, even an Echo or a Swap turns into the number, and
+			# loses its effect.
+			if card.type == "number" or state.mirrored >= 0:
+				state.sum += number * state.multiplier
+				state.multiplier = 1
+				state.mirrored = -1
+				state.last_number = number
+			elif card.name == "echo":
 				state.multiplier *= 2
-			"mirror":
-				# Mirror outranks Echo: it uses the Echo up without being doubled.
-				penalty = maxi(state.last_number, 0)
-				state.sum += penalty
-				state.multiplier = 1
-				state.undoable_mirror = penalty
-			"shield":
-				var cancelled := ""
-				if state.multiplier > 1:
-					cancelled = "echo"
-				elif mirrored >= 0:
-					cancelled = "mirror"
-					state.sum -= mirrored
-				state.multiplier = 1
-				events.append({"type": "shielded", "player": player.id, "cancelled": cancelled})
-			"swap":
+			else:
 				_swap_with_deck(player, events)
-			"hallows":
-				state.sum = state.limit
-	events.append({"type": "sum", "sum": state.sum, "multiplier": state.multiplier})
+	events.append({
+		"type": "sum",
+		"sum": state.sum,
+		"multiplier": state.multiplier,
+		"mirrored": state.mirrored,
+	})
 
 	if state.sum >= state.limit:
-		_end_round(state, player, penalty, events)
+		_end_round(state, player, number, events)
 		return
 	_refill_hand(player, events)
 	_finish_if_empty(state, player, events)
@@ -231,7 +234,7 @@ static func _start_round(state: Dictionary, events: Array) -> void:
 	state.sum = card.get("value", 0)
 	state.last_number = card.value if card.get("type") == "number" else -1
 	state.multiplier = 1
-	state.undoable_mirror = -1
+	state.mirrored = -1
 	events.append({
 		"type": "round_started",
 		"round": state.round,

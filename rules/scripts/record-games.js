@@ -18,7 +18,7 @@ function describe(event) {
         event.type === "played" ? event.card.id
         : event.type === "shielded" ? (event.cancelled ?? "")
         : event.type === "swapped" ? ids([event.fromHand, event.fromDeck])
-        : event.type === "sum" ? `${event.sum}x${event.multiplier}`
+        : event.type === "sum" ? `${event.sum}x${event.multiplier}=${event.mirrored ?? -1}`
         : event.type === "penalty" ? event.count
         : event.type === "drew" ? ids(event.cards)
         : event.type === "finished" ? event.place
@@ -32,7 +32,7 @@ function describe(event) {
 function fingerprint(state, events) {
     const text = [
         state.rng, state.phase, state.round, state.sum, state.multiplier,
-        state.lastNumber ?? -1, state.undoableMirror ?? -1, state.current,
+        state.lastNumber ?? -1, state.mirrored ?? -1, state.current,
         ids(state.leftover), ids(state.discard), state.rankings.join(","),
         ...state.players.map((p) => `${p.id}:${ids(p.hand)}:${ids(p.deck)}`),
         ...events.map(describe),

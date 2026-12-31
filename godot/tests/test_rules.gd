@@ -45,7 +45,7 @@ func _replay(game: Dictionary) -> String:
 func _fingerprint(state: Dictionary, events: Array) -> String:
 	var parts := [
 		state.rng, state.phase, state.round, state.sum, state.multiplier,
-		state.last_number, state.undoable_mirror, state.current,
+		state.last_number, state.mirrored, state.current,
 		_ids(state.leftover), _ids(state.discard), ",".join(state.rankings),
 	]
 	for player in state.players:
@@ -65,7 +65,7 @@ func _describe(event: Dictionary) -> String:
 		"swapped":
 			detail = _ids([event.from_hand, event.from_deck])
 		"sum":
-			detail = "%dx%d" % [event.sum, event.multiplier]
+			detail = "%dx%d=%d" % [event.sum, event.multiplier, event.mirrored]
 		"penalty":
 			detail = str(event.count)
 		"drew":

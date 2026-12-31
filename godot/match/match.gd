@@ -48,6 +48,7 @@ var _pile: Array[CardView] = []
 var _card_counts := {}
 var _sum := 0
 var _multiplier := 1
+var _mirrored := -1 # what a waiting Mirror makes the next card count as
 var _last_house := "gryffindor"
 var _my_turn := false
 var _turn := 0 # moves played so far
@@ -495,7 +496,9 @@ func _show_played(event: Dictionary) -> void:
 	_set_house(_last_house)
 	await to_pile.finished
 	Sounds.play_card("card")
-	if event.card.type == "special":
+	if _mirrored >= 0 and event.card.name not in ["hallows", "shield", "mirror"]:
+		await _show_mirror_copy(_mirrored) # that is what the card turns into
+	elif event.card.type == "special":
 		await _show_special(event.card)
 
 
@@ -513,7 +516,11 @@ func _show_special(card: Dictionary) -> void:
 			_ring.ripple(3)
 			await _flash_icon("echo", 1.0)
 		"mirror":
-			await _show_mirror_copy()
+			if _mirrored >= 0:
+				$HUD/ToGo.text = "Mirrors cancelled"
+				await _flash_icon("mirror", 1.0)
+			else:
+				await _show_mirror_copy(state.last_number)
 		"hallows":
 			var shade := create_tween()
 			shade.tween_property($HUD/Shade, "modulate:a", 0.75, 0.3)
@@ -535,11 +542,11 @@ func _flash_icon(icon: String, size: float, hold := 0.25) -> void:
 	await tween.finished
 
 
-## A reversed copy of the last number swings out from the pile and back in.
-func _show_mirror_copy() -> void:
+## A reversed copy of the number swings out from the pile and back in.
+func _show_mirror_copy(number: int) -> void:
 	var source: CardView = null
 	for view in _pile:
-		if view.card.type == "number":
+		if view.card.type == "number" and view.card.value == number:
 			source = view
 	if source == null:
 		await _flash_icon("mirror", 1.0)
@@ -562,7 +569,7 @@ func _show_mirror_copy() -> void:
 
 func _show_shielded(event: Dictionary) -> void:
 	if event.cancelled == "mirror":
-		$HUD/ToGo.text = "Mirror taken back"
+		$HUD/ToGo.text = "Mirror cancelled"
 	elif event.cancelled == "echo":
 		$HUD/ToGo.text = "Echo cancelled"
 	else:
@@ -586,7 +593,7 @@ func _show_swapped(event: Dictionary) -> void:
 func _show_sum(event: Dictionary) -> void:
 	var changed: bool = event.sum != _sum
 	_ring.set_sum(mini(event.sum, state.limit), Palette.HOUSES[_last_house])
-	_set_multiplier(event.multiplier)
+	_set_next(event.multiplier, event.mirrored)
 	if changed:
 		create_tween().tween_method(_set_sum_text, _sum, event.sum, 0.4)
 		_pop($HUD/Sum)
@@ -683,7 +690,7 @@ func _show_round_started(event: Dictionary) -> void:
 	_pile.clear()
 	_leftover.count = state.leftover.size()
 	_ring.clear()
-	_set_multiplier(1)
+	_set_next(1, -1)
 	_sum = event.sum
 	_set_sum_text(_sum)
 	_update_to_go()
@@ -784,13 +791,15 @@ func _set_house(house: String) -> void:
 		_seats[id].set_house(house)
 
 
-func _set_multiplier(value: int) -> void:
+## What will happen to the next card, because of an Echo or a Mirror.
+func _set_next(multiplier: int, mirrored: int) -> void:
 	var label: Label = $HUD/Multiplier
-	label.text = "×%d" % value
-	label.visible = value > 1
-	if value > _multiplier:
+	label.text = "=%d" % mirrored if mirrored >= 0 else "×%d" % multiplier
+	label.visible = mirrored >= 0 or multiplier > 1
+	if multiplier > _multiplier or (mirrored >= 0 and mirrored != _mirrored):
 		_pop(label)
-	_multiplier = value
+	_multiplier = multiplier
+	_mirrored = mirrored
 
 
 func _set_sum_text(value: int) -> void:
@@ -802,6 +811,8 @@ func _update_to_go() -> void:
 	var to_go: int = state.limit - _sum
 	$HUD/ToGo.text = (
 		"%d to go" % to_go if to_go > 0 else "Limit!" if to_go == 0 else "%d over" % -to_go)
+	if _mirrored >= 0:
+		$HUD/ToGo.text += "\nNext card is a %d" % _mirrored
 
 
 ## Makes the text smaller until it is no wider than this.

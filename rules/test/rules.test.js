@@ -135,16 +135,26 @@ const combinations = [
     [["echo", "echo", "5"], 20],
     [["echo", "echo", "echo", "5"], 40],
     [["echo", "swap", "5"], 10],
-    // Mirror
-    [["6", "mirror"], 12],
-    [["6", "mirror", "mirror"], 18],
-    [["6", "echo", "mirror"], 12],
-    [["6", "echo", "mirror", "5"], 17],
-    [["6", "mirror", "echo", "5"], 22],
-    [["echo", "7", "mirror"], 21],
-    [["6", "swap", "mirror"], 12],
-    [["mirror"], 12, "6"],
-    [["mirror"], 0, "echo"],
+    // Mirror: the next card counts as the last number
+    [["6", "mirror"], 6],
+    [["6", "mirror", "9"], 12],
+    [["6", "mirror", "9", "3"], 15],
+    [["6", "mirror", "9", "mirror", "8"], 18], // the 9 was a 6
+    [["6", "mirror", "echo"], 12],
+    [["6", "mirror", "echo", "5"], 17],
+    [["6", "mirror", "swap"], 12],
+    [["6", "mirror", "mirror"], 6],
+    [["6", "mirror", "mirror", "5"], 11],
+    [["6", "mirror", "mirror", "mirror", "5"], 12],
+    [["6", "echo", "mirror"], 6],
+    [["6", "echo", "mirror", "5"], 12],
+    [["6", "echo", "mirror", "echo", "5"], 17],
+    [["6", "echo", "echo", "mirror", "5"], 12],
+    [["6", "echo", "mirror", "mirror", "5"], 11],
+    [["echo", "7", "mirror", "3"], 21],
+    [["6", "swap", "mirror", "5"], 12],
+    [["mirror", "3"], 12, "6"],
+    [["mirror", "3"], 3, "echo"],
     [["echo", "mirror", "5"], 5, "swap"],
     // Shield
     [["6", "shield", "5"], 11],
@@ -152,13 +162,11 @@ const combinations = [
     [["echo", "echo", "shield", "5"], 5],
     [["echo", "swap", "shield", "5"], 5],
     [["6", "mirror", "shield"], 6],
-    [["6", "mirror", "mirror", "shield"], 12],
-    [["6", "mirror", "shield", "shield"], 6],
-    [["6", "mirror", "swap", "shield"], 12],
-    [["6", "mirror", "5", "shield"], 17],
-    [["6", "mirror", "echo", "shield", "5"], 17],
+    [["6", "mirror", "shield", "5"], 11],
+    [["6", "mirror", "shield", "shield", "5"], 11],
     [["6", "echo", "mirror", "shield", "5"], 11],
-    [["6", "shield", "mirror"], 12],
+    [["6", "mirror", "echo", "shield", "5"], 17],
+    [["6", "shield", "mirror", "3"], 12],
     [["shield", "echo", "5"], 10],
     [["shield", "shield", "echo", "5"], 10],
     [["5", "swap", "swap", "3"], 8],
@@ -190,10 +198,9 @@ test("Hallows ends the round whatever came before it", () => {
 for (const [label, start, hand] of [
     ["exact hit", "9", "2"],
     ["Hallows", "9", "hallows"],
-    ["Mirror hitting the limit", "9", "mirror"],
 ])
     test(`${label}: others draw 2 and the same player starts`, () => {
-        const limit = hand === "mirror" ? 18 : 11;
+        const limit = 11;
         const before = setup({
             hands: [[hand, "1"], ["1", "1"], ["1", "1"]],
             decks: [["3", "4"], ["3"], ["3"]],
@@ -219,8 +226,9 @@ for (const [label, start, hand] of [
 for (const [cards, limit, penalty] of [
     [["9", "8"], 16, 8],
     [["9", "echo", "8"], 24, 8],
-    [["7", "mirror"], 13, 7],
-    [["echo", "7", "mirror"], 20, 7],
+    [["9", "mirror", "2"], 16, 9],
+    [["9", "mirror", "swap"], 16, 9],
+    [["9", "echo", "mirror", "2"], 16, 9],
 ])
     test(`bust with ${cards.join(", ")}: draw ${penalty} and start again`, () => {
         const s = playAll(cards, { limit });
@@ -229,6 +237,24 @@ for (const [cards, limit, penalty] of [
         assert.equal(currentPlayer(s), buster.id);
         assert.equal(buster.deck.length, penalty);
     });
+
+test("a Swap that a Mirror turns into a number swaps nothing", () => {
+    const before = setup({
+        hands: [["mirror", "1"], ["swap", "2"]],
+        decks: [["3"], ["4", "5"]],
+        start: "6",
+    });
+    const { state } = play(play(before, "mirror").state, "swap");
+    assert.equal(state.sum, 12);
+    assert.deepEqual(names(state.players[1].hand), ["2", "4"]);
+});
+
+test("a card that a Mirror counts as the right number hits the limit", () => {
+    const s = playAll(["9", "mirror", "2"], { limit: 18 });
+    assert.equal(s.round, 2);
+    assert.equal(s.players[0].deck.length, 0);
+    assert.equal(s.players[1].deck.length, 2);
+});
 
 test("a new round clears Echo, and the discards go back to the leftover deck", () => {
     let s = setup({

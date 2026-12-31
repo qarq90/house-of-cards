@@ -16,25 +16,25 @@ const FREE_FROM := 15
 ## From the top: the first two are the hand.
 const YOUR_CARDS := [
 	"gryffindor_5_1", "slytherin_3_1", "hufflepuff_echo", "ravenclaw_mirror",
-	"slytherin_shield", "gryffindor_swap", "hufflepuff_2_1", "ravenclaw_hallows",
+	"gryffindor_swap", "slytherin_shield", "hufflepuff_2_1", "ravenclaw_hallows",
 	"hufflepuff_4_1", "ravenclaw_1_1"]
 const HEDWIGS_CARDS := [
-	"slytherin_2_1", "hufflepuff_5_1", "ravenclaw_4_1", "gryffindor_echo",
-	"hufflepuff_3_1", "slytherin_0_1", "gryffindor_6_1", "ravenclaw_8_1",
-	"slytherin_1_1", "hufflepuff_7_1"]
+	"slytherin_2_1", "hufflepuff_5_1", "ravenclaw_5_1", "slytherin_1_1",
+	"gryffindor_echo", "slytherin_0_1", "gryffindor_6_1", "ravenclaw_8_1",
+	"hufflepuff_3_1", "hufflepuff_7_1"]
 const FIRST_CARD := "ravenclaw_6_1"
 ## The card that starts the round after these turns.
-const NEXT_ROUNDS := {4: "hufflepuff_8_1", 13: "gryffindor_5_2"}
+const NEXT_ROUNDS := {4: "hufflepuff_9_1", 13: "gryffindor_5_2"}
 
 ## The card each turn plays. Turns 4 and 13 keep the hand instead of shuffling it.
 const MOVES := {
 	0: "gryffindor_5_1", 1: "slytherin_2_1", 2: "hufflepuff_echo", 3: "hufflepuff_5_1",
-	5: "ravenclaw_4_1", 6: "ravenclaw_mirror", 7: "gryffindor_echo", 8: "slytherin_shield",
-	9: "hufflepuff_3_1", 10: "gryffindor_swap", 11: "slytherin_0_1", 12: "hufflepuff_2_1",
+	5: "ravenclaw_5_1", 6: "ravenclaw_mirror", 7: "slytherin_1_1", 8: "gryffindor_swap",
+	9: "gryffindor_echo", 10: "slytherin_shield", 11: "slytherin_0_1", 12: "hufflepuff_2_1",
 	14: "ravenclaw_hallows"}
 const YOUR_TURNS := [0, 2, 6, 8, 10, 12, 13, 14] ## the guided ones
 ## The sum before each turn, as the texts say it.
-const SUMS := {0: 6, 2: 13, 4: 23, 6: 12, 8: 16, 10: 19, 12: 19, 13: 21, 14: 5, 15: 21}
+const SUMS := {0: 6, 2: 13, 4: 23, 6: 14, 8: 19, 10: 19, 12: 19, 13: 21, 14: 5, 15: 21}
 
 ## What to say before each turn: a title, its house, the text, and maybe what to
 ## point at. {Click} becomes Tap on a phone. The last page of your own turn stays
@@ -47,9 +47,9 @@ const PAGES := {
 	],
 	2: [["Echo", "hufflepuff", "Hedwig played a 2, so the sum is 13. An Echo doubles the next number, and Hedwig is next. Play it!"]],
 	4: [["Bust!", "hufflepuff", "The 5 counted double, and 23 is over 21. Hedwig picks up 5 cards, the number on the card, and a new round starts."]],
-	6: [["Mirror", "ravenclaw", "Hedwig played a 4. A Mirror adds the last number again, so the sum goes from 12 to 16."]],
-	8: [["Shield", "slytherin", "Hedwig played an Echo, so your 3 would count as 6. That's a bust! A Shield cancels the Echo and adds nothing."]],
-	10: [["Swap", "gryffindor", "The sum is 19, so your 3 would still bust. A Swap puts it under your deck and gives you the top card instead."]],
+	6: [["Mirror", "ravenclaw", "Hedwig played a 5. Play your Mirror, and Hedwig's next card counts as 5 too, whatever is printed on it."]],
+	8: [["Swap", "gryffindor", "Hedwig's 1 counted as 5, so the sum is 19 and your 3 would bust. A Swap puts it under your deck and gives you the top card instead."]],
+	10: [["Shield", "slytherin", "Hedwig played an Echo, so your 2 would count as 4. That's a bust! A Shield cancels the Echo and adds nothing."]],
 	12: [["Hit the limit", "hufflepuff", "Your 2 makes exactly 21. That ends the round, and Hedwig picks up 2 cards."]],
 	13: [["Keep your hand", "ravenclaw", "Whoever ends a round may shuffle their hand into their deck. You hold something good, so keep it this time."]],
 	14: [["Hallows", "ravenclaw", "The strongest card. The sum jumps straight to 21, wherever it was, and Hedwig picks up 2 more."]],

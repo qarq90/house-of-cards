@@ -13,8 +13,9 @@ const deck = createDeck();
 const card = (name) => deck.find((c) => c.name === name);
 
 // [first card, second card, expected choice, table]
-const base = { sum: 0, limit: 21, multiplier: 1, lastNumber: 5, previous: "5" };
+const base = { sum: 0, limit: 21, multiplier: 1, lastNumber: 5, mirrored: null, previous: "5" };
 const echo = { multiplier: 2, previous: "echo" };
+const mirror = { mirrored: 5, previous: "mirror" };
 const cases = [
     // Two numbers
     ["3", "8", "8", {}],
@@ -48,9 +49,17 @@ const cases = [
     ["8", "swap", "swap", {}],
     ["8", "shield", "shield", { sum: 13, limit: 22 }],
     ["8", "shield", "8", { sum: 13 }],
-    // Both would bust: smaller penalty
-    ["8", "mirror", "mirror", { sum: 19 }],
-    ["3", "mirror", "3", { sum: 19 }],
+    ["3", "mirror", "mirror", { sum: 19 }],
+    ["8", "mirror", "8", {}],
+    // On a Mirror everything but Hallows, Shield and Mirror counts as 5
+    ["3", "8", "8", { ...mirror, sum: 15 }],
+    ["8", "shield", "8", mirror],
+    ["8", "swap", "8", mirror],
+    ["8", "echo", "8", mirror],
+    ["8", "shield", "shield", { ...mirror, sum: 18 }],
+    ["8", "mirror", "mirror", { ...mirror, sum: 18 }],
+    ["swap", "mirror", "mirror", { ...mirror, sum: 18 }],
+    ["0", "swap", "swap", { sum: 20 }],
     // Hallows and any other special
     ["hallows", "shield", "hallows", {}],
     ["hallows", "echo", "hallows", {}],
@@ -60,22 +69,22 @@ const cases = [
     ["hallows", "echo", "hallows", echo],
     // Special and special
     ["shield", "echo", "shield", echo],
-    ["shield", "mirror", "shield", { previous: "mirror" }],
+    ["shield", "mirror", "shield", mirror],
     ["shield", "swap", "swap", {}],
     ["echo", "mirror", "mirror", echo],
     ["echo", "mirror", "mirror", { ...echo, lastNumber: null }],
-    ["echo", "mirror", "echo", { previous: "mirror" }],
+    ["echo", "mirror", "echo", mirror],
     ["echo", "mirror", "echo", { lastNumber: null, previous: null }],
     ["echo", "swap", "swap", echo],
     ["echo", "swap", "echo", { previous: "swap" }],
-    ["mirror", "swap", "swap", { previous: "mirror" }],
+    ["mirror", "swap", "swap", mirror],
     ["mirror", "swap", "mirror", { previous: "swap" }],
-    // Not in the tables: our priority order, but never a Mirror that busts
+    // Not in the tables: our priority order
     ["shield", "echo", "shield", {}],
     ["shield", "mirror", "shield", {}],
     ["echo", "mirror", "mirror", {}],
-    ["mirror", "swap", "swap", { sum: 19 }],
-    ["mirror", "shield", "mirror", { sum: 16 }],
+    ["mirror", "swap", "mirror", { sum: 19 }],
+    ["mirror", "shield", "shield", { sum: 16 }],
 ];
 for (const [a, b, expected, change] of cases)
     test(`${a} or ${b} -> ${expected} ${JSON.stringify(change)}`, () => {

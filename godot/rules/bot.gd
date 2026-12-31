@@ -57,7 +57,7 @@ static func choose_card(hand: Array, table: Dictionary, bot := "hedwig") -> Dict
 	var bust_a: bool = sum_a > table.limit
 	var bust_b: bool = sum_b > table.limit
 	if bust_a and bust_b:
-		return a if _penalty(a, table) <= _penalty(b, table) else b
+		return a if Rules.counts_as(a, table) <= Rules.counts_as(b, table) else b
 	if bust_a:
 		return b
 	if bust_b:
@@ -124,6 +124,7 @@ static func _visible_table(state: Dictionary) -> Dictionary:
 		"limit": state.limit,
 		"multiplier": state.multiplier,
 		"last_number": state.last_number,
+		"mirrored": state.mirrored,
 		# The first discard is the starting card, which nobody played.
 		"previous": state.discard.back().name if state.discard.size() > 1 else "",
 	}
@@ -133,6 +134,8 @@ static func _choose_number_or_special(
 		number: Dictionary, special: Dictionary, table: Dictionary) -> Dictionary:
 	if table.multiplier > 1:
 		return number # make use of the Echo
+	if table.mirrored >= 0:
+		return number # don't waste a special on a Mirror
 	match special.name:
 		"swap", "echo":
 			return special
@@ -151,13 +154,9 @@ static func _choose_special(a: Dictionary, b: Dictionary, table: Dictionary) -> 
 			return b if a.name == "echo" else a
 		if "mirror" in names and table.last_number < 0:
 			return a if a.name == "echo" else b
-	# Don't repeat a Mirror that was just played.
-	if "mirror" in names and "shield" not in names and table.previous == "mirror":
+	# A second Mirror would cancel the one that is waiting.
+	if "mirror" in names and "shield" not in names and table.mirrored >= 0:
 		return b if a.name == "mirror" else a
 	var rank_a := Cards.SPECIAL_PRIORITY.find(a.name)
 	var rank_b := Cards.SPECIAL_PRIORITY.find(b.name)
 	return a if rank_a <= rank_b else b
-
-
-static func _penalty(card: Dictionary, table: Dictionary) -> int:
-	return maxi(table.last_number, 0) if card.name == "mirror" else card.value

@@ -35,10 +35,10 @@ function wantsReshuffle(hand, bot) {
 }
 
 function visibleTable(state) {
-    const { sum, limit, multiplier, lastNumber, discard } = state;
+    const { sum, limit, multiplier, lastNumber, mirrored, discard } = state;
     // The first discard is the starting card, which nobody played.
     const previous = discard.length > 1 ? discard.at(-1) : null;
-    return { sum, limit, multiplier, lastNumber, previous };
+    return { sum, limit, multiplier, lastNumber, mirrored, previous };
 }
 
 // The first card in the hand is the one held longest.
@@ -65,7 +65,7 @@ export function chooseCard(hand, table, bot = "hedwig") {
     const bustA = sumA > table.limit;
     const bustB = sumB > table.limit;
     if (bustA && bustB)
-        return penalty(a, table) <= penalty(b, table) ? a : b;
+        return countsAs(a, table) <= countsAs(b, table) ? a : b;
     if (bustA) return b;
     if (bustB) return a;
 
@@ -110,6 +110,7 @@ function followTables(a, b, table) {
 
 function chooseNumberOrSpecial(number, special, table) {
     if (table.multiplier > 1) return number; // make use of the Echo
+    if (table.mirrored !== null) return number; // don't waste a special on a Mirror
     if (special.name === "swap" || special.name === "echo") return special;
     if (special.name === "shield")
         return table.previous?.name === "shield" ? number : special;
@@ -119,7 +120,6 @@ function chooseNumberOrSpecial(number, special, table) {
 function chooseSpecial(a, b, table) {
     const pair = [a, b];
     const find = (name) => pair.find((card) => card.name === name);
-    const previous = table.previous?.name;
 
     if (find("shield") && find("swap")) return find("swap");
     if (find("echo") && !find("shield") && a.name !== b.name) {
@@ -127,8 +127,8 @@ function chooseSpecial(a, b, table) {
         if (table.multiplier > 1) return a.name === "echo" ? b : a;
         if (find("mirror") && table.lastNumber === null) return find("echo");
     }
-    // Don't repeat a Mirror that was just played.
-    if (find("mirror") && !find("shield") && previous === "mirror")
+    // A second Mirror would cancel the one that is waiting.
+    if (find("mirror") && !find("shield") && table.mirrored !== null)
         return a.name === "mirror" ? b : a;
 
     const rank = (card) => SPECIAL_PRIORITY.indexOf(card.name);
@@ -136,12 +136,12 @@ function chooseSpecial(a, b, table) {
 }
 
 function sumAfter(card, table) {
-    if (card.type === "number") return table.sum + card.value * table.multiplier;
     if (card.name === "hallows") return table.limit;
-    if (card.name === "mirror") return table.sum + (table.lastNumber ?? 0);
-    return table.sum;
+    if (card.name === "shield" || card.name === "mirror") return table.sum;
+    return table.sum + countsAs(card, table) * table.multiplier;
 }
 
-function penalty(card, table) {
-    return card.name === "mirror" ? (table.lastNumber ?? 0) : card.value;
+// A waiting Mirror decides what the next card counts as.
+function countsAs(card, table) {
+    return table.mirrored ?? card.value;
 }

@@ -24,19 +24,20 @@ Highest priority first. All are worth 0 themselves.
 | Special | Effect |
 | --- | --- |
 | Hallows | Hits the limit at once. Nothing cancels it. |
-| Shield | Cancels every active Echo. With none active, takes back a Mirror played immediately before it. Otherwise does nothing. |
-| Mirror | Adds the last number again, as printed. Copies the starting card if it is a number and none has been played yet. Uses up any active Echo without being doubled. |
+| Shield | Cancels every active Echo, or a waiting Mirror. Otherwise does nothing. |
+| Mirror | Adds nothing itself. Whatever is played next counts as the last number: after a 5 and a Mirror, a 9 counts as 5. An Echo or Swap also turns into that number and loses its own effect. A second Mirror cancels both. The starting card counts as the last number if none has been played yet; if it is a special, there is nothing to copy. Uses up any active Echo, so the next card is not doubled. |
 | Echo | Doubles the next number. Echoes stack: x2, x4, x8. |
 | Swap | Trades your other hand card for the top of your deck. The old card goes under the deck, so you end up holding two new cards. |
 
-Echo stays active through a Swap, and ends with the round.
+Echo stays active through a Swap. A card changed by a Mirror is that number for the next Mirror too.
+Both end with the round.
 
 ## Rounds
 
 - A special starting card counts as 0 and does nothing.
 - Exact limit or Hallows: the others draw 2, and that player may reshuffle.
-- Bust: draw the printed number of the card (for Mirror, the number it copied),
-  then you may reshuffle.
+- Bust: draw the printed number of the card (on a Mirror, the number it counted
+  as), then you may reshuffle.
 - Whoever hit the limit, busted or played Hallows starts the next round. If that
   was their last card, the next player clockwise starts.
 - The house effect is left out.
@@ -58,8 +59,8 @@ The written rules don't cover these, so they are open to change:
 - The web game replaces the leftover deck with the round's discards after every
   exact hit or bust, so the rest of the leftover deck disappears. Here all 100
   cards stay in play.
-- In the web game a Mirror bust has no penalty, Shield blocks the next Mirror
-  instead of taking back the last one, and Echoes don't stack.
+- In the web game a Mirror adds the last number itself, Shield blocks the next
+  Mirror, and Echoes don't stack.
 - In the web game Hallows passes the start to the next player and gives no
   reshuffle.
 
@@ -71,20 +72,20 @@ when they can, and don't bust when they can avoid it. Otherwise:
 
 | Bot | Style | Wins with all four playing |
 | --- | --- | --- |
-| `hedwig` | Follows `misc/bot_choices_*.md`. The default. | 25.2% |
-| `crookshanks` | Plays Hallows and other specials at once, and jumps to within 8 of the limit when it can. | 27.0% |
-| `dobby` | Plays numbers and saves specials. Always reshuffles. | 25.0% |
-| `trevor` | Plays the card held longest, unless two numbers differ by more than 3: then the higher. Never reshuffles. | 22.8% |
+| `hedwig` | Follows `misc/bot_choices_*.md`. The default. | 24.0% |
+| `crookshanks` | Plays Hallows and other specials at once, and jumps to within 8 of the limit when it can. | 25.3% |
+| `dobby` | Plays numbers and saves specials. Always reshuffles. | 27.5% |
+| `trevor` | Plays the card held longest, unless two numbers differ by more than 3: then the higher. Never reshuffles. | 23.3% |
 
-The wins are from 2,400 games. Head to head, the biggest gap is Crookshanks
+The wins are from 2,400 games. Head to head, the biggest gap is Dobby
 beating Trevor 55% of the time. Measure it again with
 `node scripts/balance.js [games]`.
 
 Where Hedwig's tables are silent, it uses the priority order above, with these
 additions:
 
-- It never plays a Mirror that busts when the other card is safe. If both cards
-  bust, it takes the smaller penalty.
+- If both cards bust, it takes the smaller penalty.
+- On a waiting Mirror it plays a number if that is safe, and keeps its specials.
 - It keeps Hallows and Mirror while a number is safe to play.
 - When allowed to reshuffle, it does so only if its hand is all numbers.
 

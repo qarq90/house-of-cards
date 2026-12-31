@@ -195,22 +195,24 @@ func _check_rules_page() -> void:
 	if not page.visible:
 		_fail("How to play did not open")
 	await process_frame
-	var scroll: ScrollContainer = page.get_node("Scroll")
+	var scroll: ScrollContainer = page.get_node("Screen/Scroll")
 	var end: int = int(scroll.get_v_scroll_bar().max_value - scroll.size.y)
-	for picture: Control in page.get_node("Scroll/Center/Page").get_children():
-		if picture.size.x > 1400:
-			_fail("a picture on the rules page is %d wide" % picture.size.x)
+	for band: Control in scroll.get_node("Page").get_children():
+		if band.size.x > scroll.size.x:
+			_fail("a section of the rules page is %d wide" % band.size.x)
 	if end < 5000:
 		_fail("the rules page is only %d long" % end)
 	await _shot("rules")
 	while scroll.scroll_vertical < end:
 		var before := scroll.scroll_vertical
 		await _key(KEY_PAGEDOWN)
+		await _glide(page)
 		await _shot("rules")
 		if scroll.scroll_vertical == before:
 			_fail("Page Down does not scroll the rules")
 			break
 	await _key(KEY_HOME)
+	await _glide(page)
 	var wheel := InputEventMouseButton.new()
 	wheel.button_index = MOUSE_BUTTON_WHEEL_DOWN
 	wheel.pressed = true
@@ -220,16 +222,31 @@ func _check_rules_page() -> void:
 	wheel = wheel.duplicate()
 	wheel.pressed = false
 	root.push_input(wheel, true)
-	await process_frame
+	await _glide(page)
 	if scroll.scroll_vertical == 0:
 		_fail("the mouse wheel does not scroll the rules")
+	for link: Button in page.get_node("Screen/Bar/Row/Links").get_children():
+		await _click(link.get_global_rect().get_center())
+		await _glide(page)
+		if not link.has_meta("current"):
+			_fail("the link %s does not go to its section" % link.text)
 	await _key(KEY_HOME)
+	await _glide(page)
 	if scroll.scroll_vertical != 0:
 		_fail("Home does not go back to the top of the rules")
-	await _click(_center(page.get_node("Back")))
+	await _click(_center(page.get_node("Screen/Bar/Row/Back")))
 	if page.visible:
 		_fail("Back did not close the rules")
 		quit(1) # it covers everything else
+
+
+## The page scrolls smoothly, so wait until it is there.
+func _glide(page: Control) -> void:
+	for i in 1000:
+		await process_frame
+		if not page._gliding:
+			return
+	_fail("the rules page never stops scrolling")
 
 
 ## Pauses while cards are being dealt, then restarts, then during your turn

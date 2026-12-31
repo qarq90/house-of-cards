@@ -52,8 +52,8 @@ export function createGame({
         round: 0,
         sum: 0,
         multiplier: 1, // doubled by each Echo
-        lastNumber: null, // printed value Mirror would copy
-        undoableMirror: null, // amount Shield would take back
+        lastNumber: null, // what the last number counted as, for Mirror
+        mirrored: null, // what a waiting Mirror makes the next card count as
         current: 0,
         players: [],
         leftover: createDeck(),
@@ -118,35 +118,46 @@ function playCard(state, cardId, events) {
     state.discard.push(card);
     events.push({ type: "played", player: player.id, card });
 
-    // Only a Mirror played immediately before a Shield can be taken back.
-    const mirrored = state.undoableMirror;
-    state.undoableMirror = null;
     let penalty = card.value;
+    const count = (value) => {
+        state.sum += value * state.multiplier; // a Mirror leaves no Echo
+        state.multiplier = 1;
+        state.mirrored = null;
+        state.lastNumber = value;
+        penalty = value;
+    };
 
-    if (card.type === "number") {
-        state.sum += card.value * state.multiplier;
+    if (card.name === "hallows") {
+        state.sum = state.limit;
         state.multiplier = 1;
-        state.lastNumber = card.value;
-    } else if (card.name === "echo") {
-        state.multiplier *= 2;
-    } else if (card.name === "mirror") {
-        // Mirror outranks Echo: it uses the Echo up without being doubled.
-        penalty = state.lastNumber ?? 0;
-        state.sum += penalty;
-        state.multiplier = 1;
-        state.undoableMirror = penalty;
+        state.mirrored = null;
     } else if (card.name === "shield") {
         const cancelled =
-            state.multiplier > 1 ? "echo" : mirrored !== null ? "mirror" : null;
-        if (cancelled === "mirror") state.sum -= mirrored;
+            state.multiplier > 1 ? "echo" : state.mirrored !== null ? "mirror" : null;
         state.multiplier = 1;
+        state.mirrored = null;
         events.push({ type: "shielded", player: player.id, cancelled });
+    } else if (card.name === "mirror") {
+        // It uses up any Echo. Two Mirrors cancel each other. With no number
+        // yet, there is nothing to copy.
+        state.multiplier = 1;
+        state.mirrored = state.mirrored === null ? state.lastNumber : null;
+    } else if (state.mirrored !== null) {
+        // Even an Echo or a Swap turns into the number, and loses its effect.
+        count(state.mirrored);
+    } else if (card.type === "number") {
+        count(card.value);
+    } else if (card.name === "echo") {
+        state.multiplier *= 2;
     } else if (card.name === "swap") {
         swapWithDeck(player, events);
-    } else if (card.name === "hallows") {
-        state.sum = state.limit;
     }
-    events.push({ type: "sum", sum: state.sum, multiplier: state.multiplier });
+    events.push({
+        type: "sum",
+        sum: state.sum,
+        multiplier: state.multiplier,
+        mirrored: state.mirrored,
+    });
 
     if (state.sum >= state.limit) {
         endRound(state, player, penalty, events);
@@ -216,7 +227,7 @@ function startRound(state, events) {
     state.sum = card?.value ?? 0;
     state.lastNumber = card?.type === "number" ? card.value : null;
     state.multiplier = 1;
-    state.undoableMirror = null;
+    state.mirrored = null;
     events.push({
         type: "roundStarted",
         round: state.round,

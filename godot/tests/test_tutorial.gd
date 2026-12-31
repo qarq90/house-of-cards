@@ -39,7 +39,7 @@ func _run() -> void:
 		await _click(_center("Modes/HowTo"))
 		await create_timer(1.0).timeout
 		await _shot("rules")
-		await _click(_center("HowToPlay/Tutorial"))
+		await _click(_center("HowToPlay/Screen/Bar/Row/Tutorial"))
 	await process_frame
 	await process_frame
 	_check(current_scene is Match and Match.mode == "tutorial", "the tutorial did not start")

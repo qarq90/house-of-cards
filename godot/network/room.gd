@@ -11,7 +11,7 @@ signal changed ## who is here, or the settings
 signal closed(reason: String) ## not after leave()
 signal action_arrived
 
-const VERSION := 1 ## raise it when the rules or the messages change
+const VERSION := 3 ## raise it when the rules or the messages change
 const PORTS: Array[int] = [47610, 47611, 47612, 47613] ## the first free one is used
 const MAX_PLAYERS := 4
 const MAX_NAME := 12
