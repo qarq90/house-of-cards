@@ -43,7 +43,7 @@ has the steps.
 sequenceDiagram
     participant G as Guest
     participant H as Host
-    G->>H: Any games here? (UDP broadcast)
+    G->>H: Any games here? (UDP broadcast, and each address in turn)
     H-->>G: Name, players, limit and version
     G->>H: Join
     H-->>G: Seed and seats

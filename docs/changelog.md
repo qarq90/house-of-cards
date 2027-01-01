@@ -2,7 +2,14 @@
 
 ## Godot game
 
-Version 1.5 was made on 1 January 2027, and the others on 31 December 2026.
+Versions 1.5 and 1.6 were made on 1 January 2027, and the others on 31 December 2026.
+
+### 1.6
+
+- An iPhone and iPad app with everything the Android one has, PvP included. [How to install
+  it](iphone.md)
+- Finds PvP games by asking each address on the network too, because iPhones can't use
+  broadcasts.
 
 ### 1.5
 

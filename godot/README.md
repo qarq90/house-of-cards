@@ -82,9 +82,13 @@ mkdir -p build/web
 godot --headless --export-release Web build/web/index.html
 ```
 
-This creates the browser version, for iPhones too. Put everything in `build/web` on a
+This creates the browser version. Put everything in `build/web` on a
 website with HTTPS: it doesn't start from a file on your disk. To try it on your own
 computer, run `python -m http.server --directory build/web` and open
 <http://localhost:8000>. `web/shell.html` is the page around the game, and
 `DisplaySettings.in_browser` is where the game differs. There is no PvP, because
 browsers can't use UDP.
+
+The iPhone app needs a Mac. Pushing the `ios` branch builds it on one of GitHub's
+(`.github/workflows/ios.yml`) and puts an unsigned `.ipa` on the releases page.
+[How to install it](../docs/iphone.md)
