@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1798805818|5545647';
+const CACHE_VERSION = '1798809826|3370396';
 /** @type {string} */
 const CACHE_PREFIX = 'House of Cards-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;
