@@ -13,8 +13,9 @@ there to ruin somebody's evening.
 | **Windows** (64-bit) | [House of Cards (Windows).zip](<downloads/House of Cards (Windows).zip>) | Unzip it and run `House of Cards.exe`. Windows may warn you that it doesn't know the publisher. |
 | **iPhone, iPad** or any browser | [houseofcards.vercel.app](https://houseofcards.vercel.app/) | On an iPhone, open it in Safari and tap Share, then Add to Home Screen. No PvP. |
 | **Android** 7 or newer | [House of Cards.apk](<downloads/House of Cards.apk>) | Open it on your phone, and allow installing apps from there when Android asks. |
+| **iPhone, iPad** app with PvP, iOS 15 or newer | [HouseOfCards.ipa](https://github.com/qarq90/house-of-cards/releases/tag/ios-test) | It isn't in the App Store: [how to install it](docs/iphone.md) from a computer. |
 
-The latest version is 1.5. [What changed](docs/changelog.md)
+The latest version is 1.6. [What changed](docs/changelog.md)
 
 There are four ways to play:
 
