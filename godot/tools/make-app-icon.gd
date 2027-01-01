@@ -1,5 +1,5 @@
 extends SceneTree
-## Creates the icons of the Android app: a card with the four house corners and
+## Creates the icons of the Android and iPhone apps: a card with the four house corners and
 ## the Gryffindor crest. godot --headless --script res://tools/make-app-icon.gd
 
 const FOLDER := "res://assets/icons/app/"
@@ -18,6 +18,12 @@ func _init() -> void:
 	crest = _crest(104)
 	icon.blend_rect(crest, Rect2i(0, 0, 104, 104), Vector2i(44, 44))
 	icon.save_png(FOLDER + "icon.png")
+	# iPhones round the corners themselves, and refuse a transparent icon.
+	var large := _background(1024, 395)
+	crest = _crest(555)
+	large.blend_rect(crest, Rect2i(0, 0, 555, 555), Vector2i(235, 235))
+	large.convert(Image.FORMAT_RGB8)
+	large.save_png(FOLDER + "ios.png")
 	quit()
 
 

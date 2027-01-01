@@ -1,0 +1,83 @@
+# Builds the iPhone version on one of GitHub's Macs. The .ipa isn't signed:
+# Sideloadly or AltStore signs it with your own Apple ID when installing it.
+name: iOS
+
+on:
+  push:
+    branches: [ios]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  GODOT: https://github.com/godotengine/godot-builds/releases/download/4.8-stable
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+        working-directory: godot
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get Godot and its iOS template
+        run: |
+          cd "$RUNNER_TEMP"
+          editor=Godot_v4.8-stable_macos.arm64.zip
+          templates=Godot_v4.8-stable_export_templates.tpz
+          for file in "$editor" "$templates" SHA512-SUMS.txt; do
+            curl -fsSL --retry 3 -O "$GODOT/$file" &
+          done
+          wait
+          grep -E "  ($editor|$templates)$" SHA512-SUMS.txt > sums.txt
+          test "$(wc -l < sums.txt)" -eq 2
+          shasum -a 512 -c sums.txt
+          unzip -q "$editor"
+          folder="$HOME/Library/Application Support/Godot/export_templates/4.8.stable"
+          mkdir -p "$folder"
+          unzip -qj "$templates" templates/ios.zip templates/version.txt -d "$folder"
+
+      - name: Make the Xcode project
+        run: |
+          godot="$RUNNER_TEMP/Godot.app/Contents/MacOS/Godot"
+          "$godot" --headless --import > "$RUNNER_TEMP/import.log" 2>&1 || true
+          mkdir -p build/ios
+          "$godot" --headless --export-release iOS build/ios/HouseOfCards.ipa 2>&1 | tee "$RUNNER_TEMP/export.log"
+          test -d build/ios/HouseOfCards.xcodeproj
+
+      - name: Build the app
+        run: |
+          xcodebuild -version
+          set -o pipefail
+          if ! xcodebuild -project build/ios/HouseOfCards.xcodeproj -scheme HouseOfCards \
+              -configuration Release -sdk iphoneos -destination "generic/platform=iOS" \
+              -derivedDataPath "$RUNNER_TEMP/derived" \
+              CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+              build > "$RUNNER_TEMP/xcode.log" 2>&1; then
+            grep -iE "error|undefined" "$RUNNER_TEMP/xcode.log" | head -8 | sed 's/^/::error::/'
+            tail -40 "$RUNNER_TEMP/xcode.log"
+            exit 1
+          fi
+
+      - name: Pack the .ipa
+        run: |
+          app="$(find "$RUNNER_TEMP/derived/Build/Products/Release-iphoneos" -maxdepth 1 -name "*.app" | head -1)"
+          test -n "$app"
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$app" "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa"
+          zip -qry HouseOfCards.ipa Payload
+          ls -la "Payload/$(basename "$app")" HouseOfCards.ipa
+
+      - name: Put it on the releases page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ios-test --yes --cleanup-tag || true
+          gh release create ios-test "$RUNNER_TEMP/ipa/HouseOfCards.ipa" --prerelease \
+            --target "$GITHUB_SHA" --title "House of Cards for iPhone (test)" \
+            --notes "Not signed, and not tested on a real iPhone yet. Install it with Sideloadly or AltStore."
