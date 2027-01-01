@@ -155,16 +155,9 @@ func _pick_limit(picker: LimitPicker) -> int:
 	var usual: int = Rules.DEFAULT_LIMITS[_players]
 	if picker.limit_for(_players) != usual:
 		_fail("Usual gives %d" % picker.limit_for(_players))
-	var slowest: Button = buttons[1]
-	if _mode == "simulation" and _players > 2:
-		if slowest.visible:
-			_fail("limit %s is offered to %d players" % [slowest.text, _players])
-	else:
-		await _click(_center(slowest))
-		var expected: int = 19 if _players == 2 else usual
-		if picker.limit_for(_players) != expected:
-			_fail("picking 19 gives %d players %d" % [_players, picker.limit_for(_players)])
-		await _shot("too_slow")
+	await _click(_center(buttons[1]))
+	if picker.limit_for(_players) != 21:
+		_fail("picking 21 gives %d players %d" % [_players, picker.limit_for(_players)])
 	await _click(_center(buttons[0]))
 	if _seed % 3 == 0:
 		return usual
@@ -574,6 +567,8 @@ func _check(game: Node) -> void:
 		for view: CardView in game._hands[player.id]:
 			if view.face_up != game._shows_cards(player.id):
 				_fail("%s's cards face the wrong way" % player.id)
+			if view.visible != (player.id == game._viewer or game._viewer == "" or game.players.size() <= 4):
+				_fail("%s's cards should%s be visible" % [player.id, " not" if view.visible else ""])
 		var shown: Array = game._hands[player.id].map(
 			func(view: CardView) -> String: return view.card.id)
 		var held: Array = player.hand.map(

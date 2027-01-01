@@ -42,7 +42,11 @@ Both end with the round.
   was their last card, the next player clockwise starts.
 - The house effect is left out.
 - Play goes on for 2nd and 3rd place until one player is left.
-- Default limits are 21, 23 and 31 for 2, 3 and 4 players, with 10 cards each.
+- Default limits are 21, 23 and 31 for 2, 3 and 4 players, with 10 cards each. For 5
+  to 8 players they are 47, 53, 53 and 53, with 9, 8, 7 and 6 cards.
+- Nobody can hold more than twice the cards they were dealt, hand and deck together
+  (`maxCards`): 20 with up to four players, then 18, 16, 14 and 12. Penalty cards past
+  that stay in the leftover deck, and the `penalty` event says `full`.
 
 ## Filled-in gaps
 
@@ -51,8 +55,9 @@ The written rules don't cover these, so they are open to change:
 - After playing, you draw back up to two cards. This matters when you were down
   to one card and then received penalty cards.
 - Penalty cards go to the bottom of your deck.
-- If the leftover deck runs out, draws continue into the finished round's
-  discards. If those run out too, the round starts at 0.
+- With more cards each than the default, the leftover deck can run out. Draws then
+  continue into the finished round's discards. If those run out too, the round
+  starts at 0.
 
 ## Differences from the web game
 
@@ -95,9 +100,21 @@ Median turns over 300 games between Hedwigs, 10 cards each:
 
 | Players | Limit | Until someone wins | Until one player is left |
 | --- | --- | --- | --- |
-| 2 | 19 | 35 | 35 |
+| 2 | 19 | 34 | 34 |
 | 2 | 21 | 29 | 29 |
-| 3 | 21 | 57 | 99 |
-| 3 | 23 | 52 | 77 |
-| 4 | 27 | 78 | 136 |
+| 3 | 21 | 58 | 102 |
+| 3 | 23 | 52 | 78 |
+| 4 | 27 | 78 | 138 |
 | 4 | 31 | 66 | 107 |
+
+With five or more players, 300 games each. These limits were measured before the
+highest one became 53. Lower limits take longer:
+
+| Players | Limit | Cards | Until someone wins | Until one player is left |
+| --- | --- | --- | --- | --- |
+| 5 | 45 | 9 | 59 | 99 |
+| 6 | 59 | 8 | 57 | 106 |
+| 7 | 75 | 7 | 52 | 103 |
+| 8 | 89 | 6 | 42 | 103 |
+
+Eight players with 10 cards and a limit of 31 would need more than 700 turns.

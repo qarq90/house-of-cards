@@ -146,7 +146,7 @@ func _show_title(page: String) -> void:
 
 func _show_limits() -> void:
 	for i in 3:
-		$Choices.get_child(i).get_node("Limit").text = $LimitPicker.describe(i + 2)
+		$Choices.get_child(i).get_node("Limit").text = "Limit %d" % $LimitPicker.limit_for(i + 2)
 
 
 func _show_icons(row: HBoxContainer, players: Array) -> void:

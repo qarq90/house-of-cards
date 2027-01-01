@@ -30,7 +30,7 @@ guided first match with its stacked cards.
 
 They were first written in JavaScript in [`rules/`](../rules/README.md), then
 ported to `godot/rules/`. The JavaScript version is the reference and has the
-detailed tests. To compare the two, it records 60 games, and stores a fingerprint
+detailed tests. To compare the two, it records 70 games, and stores a fingerprint
 of the whole state after each step. `test_rules.gd` replays them in Godot and stops
 at the first difference.
 

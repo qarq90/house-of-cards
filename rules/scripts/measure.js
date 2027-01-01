@@ -7,7 +7,7 @@ const [count, limit, cards, games = 300, randomSeats = 0] = process.argv
     .slice(2)
     .map(Number);
 const MAX_TURNS = 20000;
-const ids = ["p1", "p2", "p3", "p4"].slice(0, count);
+const ids = Array.from({ length: count }, (_, i) => `p${i + 1}`);
 const wins = Object.fromEntries(ids.map((id) => [id, 0]));
 const first = [];
 const full = [];

@@ -96,18 +96,22 @@ test("deck: 100 unique cards that match the web game's data and art", () => {
 });
 
 test("setup: deals cards and starts round 1", () => {
-    for (const [count, limit] of [[2, 21], [3, 23], [4, 31]]) {
+    for (const [count, limit, cards, most] of [
+        [2, 21, 10, 20], [3, 23, 10, 20], [4, 31, 10, 20],
+        [5, 47, 9, 18], [6, 53, 8, 16], [7, 53, 7, 14], [8, 53, 6, 12],
+    ]) {
         const s = createGame({
-            players: ["a", "b", "c", "d"].slice(0, count),
+            players: [..."abcdefgh"].slice(0, count),
             seed: 5,
         });
         assert.equal(s.limit, limit);
+        assert.equal(s.maxCards, most);
         assert.equal(s.round, 1);
         assert.equal(s.discard.length, 1);
         assert.equal(s.sum, s.discard[0].value);
         for (const p of s.players) {
             assert.equal(p.hand.length, 2);
-            assert.equal(p.deck.length, 8);
+            assert.equal(p.deck.length, cards - 2);
         }
         assert.equal(cardCount(s), 100);
     }
@@ -116,7 +120,7 @@ test("setup: deals cards and starts round 1", () => {
 test("setup: rejects invalid options", () => {
     const bad = [
         { players: ["a"] },
-        { players: ["a", "b", "c", "d", "e"] },
+        { players: [..."abcdefghi"] },
         { players: ["a", "a"] },
         { players: ["a", "b"], limit: 9 },
         { players: ["a", "b"], cardsPerPlayer: 1 },
@@ -367,6 +371,51 @@ test("an exhausted leftover deck gives what it has and the game goes on", () => 
     }).state;
     assert.equal(s.sum, 0);
     assert.equal(s.phase, "play");
+});
+
+const penalties = (events) =>
+    events
+        .filter((e) => e.type === "penalty")
+        .map((e) => [e.player, e.count, e.full]);
+const lowCards = (count) =>
+    Array.from({ length: count }, (_, i) => String(1 + (i % 6)));
+
+test("a bust never takes you over the most cards you can hold", () => {
+    for (const [inDeck, count, full] of [
+        [12, 7, false], // 13 left after playing, so exactly 20
+        [13, 6, true],
+        [18, 1, true],
+    ]) {
+        const { state, events } = play(
+            setup({
+                hands: [["7", "1"], ["0", "0"]],
+                decks: [lowCards(inDeck), []],
+                start: "9",
+                limit: 10,
+            }),
+            "7",
+        );
+        assert.deepEqual(penalties(events), [["a", count, full]]);
+        assert.equal(total(state.players[0]), 20);
+        assert.equal(cardCount(state), 100);
+    }
+});
+
+test("hitting the limit gives full players fewer cards or none", () => {
+    const { state, events } = play(
+        setup({
+            hands: [["hallows", "9"], ["9", "9"], ["8", "8"], ["7", "7"]],
+            decks: [["9"], lowCards(18), [...lowCards(16), "8"], ["7"]],
+        }),
+        "hallows",
+    );
+    assert.deepEqual(penalties(events), [
+        ["b", 0, true],
+        ["c", 1, true],
+        ["d", 2, false],
+    ]);
+    assert.deepEqual(state.players.map(total), [2, 20, 20, 5]);
+    assert.equal(cardCount(state), 100);
 });
 
 test("illegal actions are rejected and never change the state", () => {

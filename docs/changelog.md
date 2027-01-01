@@ -2,7 +2,24 @@
 
 ## Godot game
 
-All of these were made on 31 December 2026.
+Version 1.5 was made on 1 January 2027, and the others on 31 December 2026.
+
+### 1.5
+
+- PvP for up to eight players. From five players on, everyone gets fewer cards and the
+  usual limit is higher.
+- Pick any limit from 21 to 53, whatever the number of players: 21, 23, 27, 29, 31, 37,
+  41, 43, 47 or 53. In PvP, the host picks.
+- Nobody can hold more than twice the cards they started with: 20 with up to four
+  players, then 18, 16, 14 and 12. This goes for every mode.
+- The zoom starts at 80% instead of 100%. Phones still start at 120%, and a zoom that was
+  saved before stays.
+- Larger cards, with more space on the table: they are further from the ring, long names
+  no longer slip behind your deck, and cards, captions and buttons don't touch.
+- With five or more players, the others are in a row at the top of the screen, and only
+  show how many cards they have left. Up to four players each have a corner, with their
+  cards next to it. Names longer than ten letters are cut short.
+- Can't play PvP with older versions.
 
 ### Web version
 

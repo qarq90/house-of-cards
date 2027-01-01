@@ -16,9 +16,9 @@ const TITLE_FONT := preload("res://assets/fonts/harry_p.ttf")
 const TABLE := [
 	[Vector2(960, 330), "The limit ring. It fills up as cards are played, in their house colours. Watch it closely."],
 	[Vector2(1560, 390), "The sum, the limit, and how much room is left before things go wrong."],
-	[Vector2(1130, 780), "Your hand. Two cards, one choice."],
-	[Vector2(1320, 845), "Your deck, face down. You draw from it after each turn, so no peeking."],
-	[Vector2(1165, 50), "The competition. Their corner lights up when it's their turn."],
+	[Vector2(1100, 780), "Your hand. Two cards, one choice."],
+	[Vector2(1308, 845), "Your deck, face down. You draw from it after each turn, so no peeking."],
+	[Vector2(1370, 55), "The competition. They light up when it's their turn."],
 	[Vector2(350, 480), "The leftover pile. When you have to pick up cards, they come from here."],
 ]
 
@@ -227,8 +227,8 @@ func _build() -> void:
 
 	_heading("The goal", "gryffindor")
 	_text("Get rid of your cards before everyone else does. That's it. Everything below is just ways to make that harder for your friends.")
-	_text("You start with %d cards: two in your hand, and %d waiting face down in your deck. First one out wins. The rest keep fighting for 2nd and 3rd, because nobody wants to be the last one holding cards." % [
-		Rules.DEFAULT_CARDS, Rules.DEFAULT_CARDS - Rules.HAND_SIZE])
+	_text("You start with %d cards: two in your hand, and %d waiting face down in your deck. With five players or more it's a bit less. First one out wins. The rest keep fighting for 2nd and 3rd, because nobody wants to be the last one holding cards." % [
+		Rules.DEFAULT_CARDS[4], Rules.DEFAULT_CARDS[4] - Rules.HAND_SIZE])
 	_picture([
 		RulePictures.card_part("ravenclaw_7_1"), RulePictures.card_part("hufflepuff_echo", "Your hand"),
 		RulePictures.pile(8, "Your deck"),
@@ -271,7 +271,8 @@ func _build() -> void:
 	_text("This is the good part. Land on the limit exactly, and everyone else has to pick up %d cards. You don't. Try not to smile too much." % Rules.LIMIT_DRAW)
 	_picture(RulePictures.example(["hufflepuff_9_1", "ravenclaw_7_1"], ["slytherin_5_1"]) + [
 		RulePictures.symbol("→"), RulePictures.fan(Rules.LIMIT_DRAW, "For everyone else")])
-	_text("More players, higher limit. These are the usual ones, but you can pick your own before a match.")
+	_text("More players, higher limit. These are the usual ones, but you can pick any of ours before a match, from %d up to %d. In PvP, the host picks." % [
+		LimitPicker.LIMITS[0], LimitPicker.LIMITS[-1]])
 	_picture([2, 3, 4].map(func(count: int) -> Control:
 		return RulePictures.ring_of([], limits[count], "%d players: %d" % [count, limits[count]])))
 
@@ -280,6 +281,8 @@ func _build() -> void:
 	_picture(RulePictures.example(["hufflepuff_9_1", "ravenclaw_9_1"], ["gryffindor_7_1"]) + [
 		RulePictures.symbol("→"), RulePictures.fan(7, "All yours")])
 	_text("Stuck with two cards that both bust? Play the smaller one and take the smaller hit. An Echo doesn't make it worse: you only pick up the number printed on the card. Bust on a Mirror, and you pick up the number your card turned into.")
+	_text("There is a bottom to this pit. Nobody can hold more than twice the cards they started with, hand and deck together. With four players that's %d. Once you're full, you pick up nothing more." % (
+		Rules.DEFAULT_CARDS[4] * Rules.MAX_CARDS_FACTOR))
 
 	_heading("A new round", "ravenclaw")
 	_text("Hitting the limit or going bust ends the round. If that was you, you get a second chance at your hand: keep it, or shuffle it into your deck and draw two fresh cards.")
@@ -390,7 +393,7 @@ func _build() -> void:
 	_heading("Ways to play", "gryffindor")
 	var where := " You need the Windows or Android version for this." if DisplaySettings.in_browser else ""
 	_columns([
-		_titled("PvP", "gryffindor", "Two to four people on the same network, each on their own device. One sets up a game, and the others find it in the list and join. If someone leaves halfway, a bot takes over their cards." + where),
+		_titled("PvP", "gryffindor", "Two to eight people on the same network, each on their own device. One sets up a game, and the others find it in the list and join. If someone leaves halfway, a bot takes over their cards." + where),
 		_titled("PvE", "ravenclaw", "Just you against one, two or three bots. Once you're out, you can skip ahead to the results."),
 		_titled("Simulation", "hufflepuff", "Put your feet up and let the bots fight it out, all cards face up. You can speed them up, too."),
 	], 3)

@@ -13,11 +13,19 @@ import { randomInt, shuffle } from "./random.js";
 export const HAND_SIZE = 2;
 export const LIMIT_DRAW = 2;
 export const MAX_DEALT = 59;
+// Nobody can hold more than this many times the cards they were dealt, hand
+// and deck together: 20 cards in a game with four.
+export const MAX_CARDS_FACTOR = 2;
 
 export const DEFAULTS = {
     2: { limit: 21, cardsPerPlayer: 10 },
     3: { limit: 23, cardsPerPlayer: 10 },
     4: { limit: 31, cardsPerPlayer: 10 },
+    // One deck has to do for everyone, so bigger games deal fewer cards.
+    5: { limit: 47, cardsPerPlayer: 9 },
+    6: { limit: 53, cardsPerPlayer: 8 },
+    7: { limit: 53, cardsPerPlayer: 7 },
+    8: { limit: 53, cardsPerPlayer: 6 },
 };
 
 export function createGame({
@@ -28,7 +36,7 @@ export function createGame({
     seed = Math.floor(Math.random() * 4294967296),
 }) {
     if (!Array.isArray(players) || !DEFAULTS[players.length])
-        throw new Error("House of Cards needs 2 to 4 players");
+        throw new Error("House of Cards needs 2 to 8 players");
     if (new Set(players).size !== players.length)
         throw new Error("Player ids must be unique");
 
@@ -47,6 +55,7 @@ export function createGame({
 
     const state = {
         limit,
+        maxCards: cardsPerPlayer * MAX_CARDS_FACTOR,
         rng: seed >>> 0,
         phase: "play", // "play" | "reshuffle" | "over"
         round: 0,
@@ -238,9 +247,16 @@ function startRound(state, events) {
 }
 
 function drawFromLeftover(state, player, count, events) {
-    const cards = state.leftover.splice(0, count);
+    const held = player.hand.length + player.deck.length;
+    const room = Math.max(0, state.maxCards - held);
+    const cards = state.leftover.splice(0, Math.min(count, room));
     player.deck.push(...cards);
-    events.push({ type: "penalty", player: player.id, count: cards.length });
+    events.push({
+        type: "penalty",
+        player: player.id,
+        count: cards.length,
+        full: count > room, // the maximum spared them some cards
+    });
 }
 
 function refillHand(player, events) {

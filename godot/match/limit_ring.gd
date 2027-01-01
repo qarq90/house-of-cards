@@ -3,9 +3,9 @@ extends Node2D
 ## A ring with one tick per point of the limit. Each tick takes the colour of
 ## the house that added it, so the ring shows how the sum was built.
 
-const RADIUS := 236.0
+const RADIUS := 200.0
 const WIDTH := 30.0
-const GAP := 0.018
+const GAP := 0.018 ## on both sides of a tick, or less if there are many
 
 var limit := 21
 var preview_sum := -1: # sum to preview while a card is held or hovered, -1 for none
@@ -69,6 +69,7 @@ func _process(_delta: float) -> void:
 
 func _draw() -> void:
 	var step := TAU / limit
+	var gap := minf(GAP, step * 0.17)
 	var pulse := 0.7 + 0.25 * sin(Time.get_ticks_msec() / 160.0)
 	var preview_busts := preview_sum > limit
 	for i in limit:
@@ -81,8 +82,8 @@ func _draw() -> void:
 			color = color.lerp(Palette.BUST if preview_busts else Palette.LIGHT, pulse)
 		if bust:
 			color = Palette.BUST
-		var from := -PI / 2 + i * step + GAP
-		draw_arc(Vector2.ZERO, RADIUS, from, from + step - GAP * 2, 12, color, WIDTH, true)
+		var from := -PI / 2 + i * step + gap
+		draw_arc(Vector2.ZERO, RADIUS, from, from + step - gap * 2, 12, color, WIDTH, true)
 	for ripple_time in _ripples:
 		if ripple_time > 0.0 and ripple_time < 1.0:
 			var color := Color(Palette.LIGHT, (1.0 - ripple_time) * 0.8)

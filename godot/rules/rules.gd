@@ -12,8 +12,13 @@ class_name Rules
 const HAND_SIZE := 2
 const LIMIT_DRAW := 2
 const MAX_DEALT := 59
-const DEFAULT_LIMITS := {2: 21, 3: 23, 4: 31}
-const DEFAULT_CARDS := 10
+## Nobody can hold more than this many times the cards they were dealt, hand
+## and deck together: 20 cards in a game with four.
+const MAX_CARDS_FACTOR := 2
+## For each number of players. One deck has to do for everyone, so bigger games
+## deal fewer cards.
+const DEFAULT_LIMITS := {2: 21, 3: 23, 4: 31, 5: 47, 6: 53, 7: 53, 8: 53}
+const DEFAULT_CARDS := {2: 10, 3: 10, 4: 10, 5: 9, 6: 8, 7: 7, 8: 6}
 
 
 ## Options: players (required), limit, cards_per_player, first_player, seed.
@@ -22,13 +27,13 @@ static func create_game(options: Dictionary) -> Dictionary:
 	var ids: Array = options.players
 	var count := ids.size()
 	if not DEFAULT_LIMITS.has(count):
-		return _invalid("House of Cards needs 2 to 4 players")
+		return _invalid("House of Cards needs 2 to 8 players")
 	for id in ids:
 		if ids.count(id) > 1:
 			return _invalid("Player ids must be unique")
 
 	var limit: int = options.get("limit", DEFAULT_LIMITS[count])
-	var cards_per_player: int = options.get("cards_per_player", DEFAULT_CARDS)
+	var cards_per_player: int = options.get("cards_per_player", DEFAULT_CARDS[count])
 	# A starting card can be a 9, so the limit has to be above that.
 	if limit < 10:
 		return _invalid("Limit must be at least 10")
@@ -39,6 +44,7 @@ static func create_game(options: Dictionary) -> Dictionary:
 
 	var state := {
 		"limit": limit,
+		"max_cards": cards_per_player * MAX_CARDS_FACTOR,
 		"rng": int(options.get("seed", randi())) & 0xffffffff,
 		"phase": "play", # "play", "reshuffle" or "over"
 		"round": 0,
@@ -245,9 +251,15 @@ static func _start_round(state: Dictionary, events: Array) -> void:
 
 
 static func _draw_penalty(state: Dictionary, player: Dictionary, count: int, events: Array) -> void:
-	var cards := _take(state.leftover, count)
+	var room := maxi(0, state.max_cards - player.hand.size() - player.deck.size())
+	var cards := _take(state.leftover, mini(count, room))
 	player.deck.append_array(cards)
-	events.append({"type": "penalty", "player": player.id, "count": cards.size()})
+	events.append({
+		"type": "penalty",
+		"player": player.id,
+		"count": cards.size(),
+		"full": count > room, # the maximum spared them some cards
+	})
 
 
 static func _refill_hand(player: Dictionary, events: Array) -> void:

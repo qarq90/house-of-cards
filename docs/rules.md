@@ -1,6 +1,6 @@
 # The rules
 
-These are the rules of version 1.4. The game explains them too, with pictures,
+These are the rules of version 1.5. The game explains them too, with pictures,
 under **How to**.
 
 ## The goal
@@ -19,17 +19,27 @@ Slytherin. The house doesn't matter for the rules.
 
 ## Setting up
 
-Everyone gets 10 cards: two in the hand, and eight face down as their own deck.
+Everyone gets the same number of cards: two in the hand, and the others face down as
+their own deck.
 The other cards are the leftover pile. The first player is random, and turns go
 clockwise.
 
-| Players | Usual limit | Limits you can pick |
-| --- | --- | --- |
-| 2 | 21 | 19, 21, 23, 27, 29, 31, 33, 37, 39 |
-| 3 | 23 | The same, from 21 |
-| 4 | 31 | The same, from 27 |
+| Players | Cards each | Most you can hold | Usual limit |
+| --- | --- | --- | --- |
+| 2 | 10 | 20 | 21 |
+| 3 | 10 | 20 | 23 |
+| 4 | 10 | 20 | 31 |
+| 5 | 9 | 18 | 47 |
+| 6 | 8 | 16 | 53 |
+| 7 | 7 | 14 | 53 |
+| 8 | 6 | 12 | 53 |
 
-Lower limits aren't offered to more players, because those matches take very long.
+Any number of players can play to any of these limits: 21, 23, 27, 29, 31, 37, 41, 43,
+47 or 53. In PvP, the host picks. A lower limit makes the match longer, most of all with
+many players.
+
+Five players or more is only for PvP. They share the same 100 cards, so everyone gets
+fewer.
 
 ## A round
 
@@ -51,6 +61,10 @@ A round ends in one of two ways:
 Either way you may then shuffle your hand into your deck and draw two new cards,
 or keep what you have. You also start the next round. Cards you pick up go to the
 bottom of your deck.
+
+Nobody can hold more than twice the cards they started with, hand and deck
+together. With four players that is 20: two in your hand and 18 in your deck. You
+only pick up cards until you have that many, and the rest stay in the leftover pile.
 
 If that was your last card, you are out unless you bust, and the next player
 starts instead.
@@ -90,8 +104,10 @@ Hallows always ends the round.
   and the next Mirror copies it.
 - Echo and Mirror end with the round.
 - With an empty deck there is nothing to shuffle or swap, so you keep your hand.
-- When a round ends, its cards go under the leftover pile. In the rare case that
-  the pile runs out, you pick up what is left.
+- When a round ends, its cards go under the leftover pile. It never runs out, because
+  of the most cards everyone can hold.
+- The card you just played doesn't count. With 20 cards, a bust with a 7 leaves you
+  with 19, and you pick up one.
 
 [`game-rules.md`](../game-rules.md) has the original rules on paper. The biggest
 differences are Mirror, stacking Echoes, and the house effect, which is not in the

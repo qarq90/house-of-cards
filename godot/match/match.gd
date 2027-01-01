@@ -1,12 +1,14 @@
 class_name Match
 extends Node2D
-## A match between two to four people or bots. The rules decide what happens;
-## this scene shows the events they return and collects the moves.
+## A match between two to four players, or up to eight people in PvP. The rules
+## decide what happens; this scene shows the events they return and collects the
+## moves.
 
 signal action_chosen(action: Dictionary)
 signal turn_started ## everything on the table has settled
 
 const CARD_VIEW := preload("res://match/card_view.tscn")
+const ROW_SEAT := preload("res://match/row_seat.tscn")
 const PILE_SCALE := 0.36
 const DROP_RADIUS := 330.0
 const DRAG_THRESHOLD := 12.0
@@ -18,12 +20,17 @@ const NAMES := {
 	"player2": "Player 2",
 	"player3": "Player 3",
 	"player4": "Player 4",
+	"player5": "Player 5",
+	"player6": "Player 6",
+	"player7": "Player 7",
+	"player8": "Player 8",
 	"hedwig": "Hedwig",
 	"dobby": "Dobby",
 	"crookshanks": "Crookshanks",
 	"trevor": "Trevor",
 }
-## Seats for each number of players, clockwise from the bottom of the screen.
+## Seats for each number of players, clockwise from the bottom of the screen: a
+## corner each. With more, all others are in a row at the top: see RowSeat.
 const SEATS := {
 	2: ["You", "Duel"],
 	3: ["You", "TopLeft", "TopRight"],
@@ -57,6 +64,7 @@ var _time_left := 0.0
 var _skipping := false
 var _tutorial: Tutorial # only in that mode
 var _time_scale := 1.0 # what it was before a simulation changed it
+var _buttons_moved := Vector2.ZERO
 var _hovered: CardView
 var _held: CardView
 var _grab_offset: Vector2
@@ -74,7 +82,7 @@ static func name_of(id: String) -> String:
 
 
 static func ordinal(place: int) -> String:
-	return ["1st", "2nd", "3rd", "4th"][place - 1]
+	return ["1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th"][place - 1]
 
 
 func _ready() -> void:
@@ -100,13 +108,15 @@ func _ready() -> void:
 	if mode in ["pve", "tutorial"]:
 		_viewer = "you"
 	elif mode == "simulation":
-		$HUD/Skip.position = Vector2(1400, 680)
+		$HUD/Skip.position += Vector2(570, -328) # above the speed
 		$HUD/Skip.show()
 		$HUD/Speed.show()
 		$HUD/Speed.pressed.connect(_change_speed)
 		_time_scale = Engine.time_scale
 		_set_speed(_speed)
 	_seat_players(players[0] if _viewer == "" else _viewer)
+	_place_buttons()
+	get_tree().root.size_changed.connect(_follow_seats, CONNECT_DEFERRED)
 	_play_match()
 
 
@@ -176,10 +186,23 @@ func _exit_tree() -> void:
 func _seat_players(first: String) -> void:
 	for i in players.size():
 		var id: String = players[(players.find(first) + i) % players.size()]
-		var seat: Seat = get_node("Table/Seats/" + SEATS[players.size()][i])
+		var seat := _find_seat(i)
 		seat.setup(id, name_of(id))
 		seat.show()
 		_seats[id] = seat
+		if _viewer != "" and id != _viewer and not SEATS.has(players.size()):
+			seat.hide_cards()
+
+
+func _find_seat(index: int) -> Seat:
+	if index == 0:
+		return $Table/Seats/You
+	if SEATS.has(players.size()):
+		return get_node("Table/Seats/" + SEATS[players.size()][index])
+	var seat: RowSeat = ROW_SEAT.instantiate()
+	$Table/Seats.add_child(seat)
+	seat.place(index - 1, players.size() - 1)
+	return seat
 
 
 func _change_speed() -> void:
@@ -488,6 +511,7 @@ func _show_played(event: Dictionary) -> void:
 		func(held: CardView) -> bool: return held.card.id == event.card.id)
 	var view: CardView = hand.pop_at(index)
 	_change_count(event.player, -1)
+	view.show()
 	view.flip(true)
 	Sounds.play_card("draw", -4.0)
 	var to_pile := _put_on_pile(view)
@@ -506,7 +530,7 @@ func _put_on_pile(view: CardView) -> Tween:
 	_pile.append(view)
 	view.move_to_front()
 	var offset := Vector2(randf_range(-14, 14), randf_range(-10, 10))
-	return view.move_to(_ring.position + offset, PILE_SCALE, randf_range(-0.16, 0.16), 0.38)
+	return view.move_to(_ring.position + offset * _ring.scale, _pile_scale(), randf_range(-0.16, 0.16), 0.38)
 
 
 func _show_special(card: Dictionary) -> void:
@@ -555,11 +579,11 @@ func _show_mirror_copy(number: int) -> void:
 	$Table/Effects.add_child(copy)
 	copy.setup(source.card, true)
 	copy.position = _ring.position
-	copy.scale = Vector2.ONE * PILE_SCALE
+	copy.scale = Vector2.ONE * _pile_scale()
 	copy.modulate = Color(1.4, 1.4, 1.4, 0.9)
 	var tween := create_tween().set_trans(Tween.TRANS_SINE)
-	tween.tween_property(copy, "position:x", _ring.position.x + 200, 0.3)
-	tween.parallel().tween_property(copy, "scale:x", -PILE_SCALE, 0.3)
+	tween.tween_property(copy, "position:x", _ring.position.x + 200 * _ring.scale.x, 0.3)
+	tween.parallel().tween_property(copy, "scale:x", -_pile_scale(), 0.3)
 	tween.tween_interval(0.25)
 	tween.tween_property(copy, "position:x", _ring.position.x, 0.25)
 	tween.parallel().tween_property(copy, "modulate:a", 0.0, 0.25)
@@ -579,14 +603,14 @@ func _show_shielded(event: Dictionary) -> void:
 
 func _show_swapped(event: Dictionary) -> void:
 	var player: String = event.player
-	var deck: DeckPile = _seats[player].deck
+	var seat: Seat = _seats[player]
 	var old: CardView = _hands[player].pop_back()
-	var new := _new_card(event.from_deck, deck.position, deck.card_scale)
+	var new := _new_card(event.from_deck, seat.spot(), seat.spot_scale())
 	_hands[player].append(new)
 	old.flip(false)
 	new.flip(_shows_cards(player))
 	_arrange_hand(player, 0.5)
-	await old.move_to(deck.position, deck.card_scale, 0.0, 0.5).finished
+	await old.move_to(seat.spot(), seat.spot_scale(), 0.0, 0.5).finished
 	old.queue_free()
 
 
@@ -638,16 +662,19 @@ func _show_finished(event: Dictionary) -> void:
 
 
 func _show_penalty(event: Dictionary) -> void:
-	var deck: DeckPile = _seats[event.player].deck
+	var seat: Seat = _seats[event.player]
 	for i in event.count:
 		var view := _new_card({}, _leftover.position, _leftover.card_scale)
 		_leftover.count = maxi(_leftover.count - 1, 0)
 		Sounds.play_card("draw")
-		var tween := view.move_to(deck.position, deck.card_scale, 0.0, 0.4)
+		var tween := view.move_to(seat.spot(), seat.spot_scale(), 0.0, 0.4)
 		tween.finished.connect(func() -> void:
 			view.queue_free()
 			_change_count(event.player, 1))
 		await _wait(0.1)
+	if event.full:
+		await _banner.announce("Full!", "%s can't hold more than %d cards" % [
+			name_of(event.player), state.max_cards], Palette.LIGHT)
 
 
 func _show_reshuffled(event: Dictionary) -> void:
@@ -668,15 +695,15 @@ func _show_reshuffled(event: Dictionary) -> void:
 
 func _show_drew(event: Dictionary) -> void:
 	var player: String = event.player
-	var deck: DeckPile = _seats[player].deck
+	var seat: Seat = _seats[player]
 	for card in event.cards:
-		var view := _new_card(card, deck.position, deck.card_scale)
+		var view := _new_card(card, seat.spot(), seat.spot_scale())
 		_hands[player].append(view)
 		view.flip(_shows_cards(player))
 		Sounds.play_card("draw")
 		_arrange_hand(player)
 		_update_count(player)
-		await _wait(0.18)
+		await _wait(0.18 if seat.shows_cards else 0.06)
 	await _wait(0.15)
 
 
@@ -721,6 +748,9 @@ func _show_end() -> void:
 		"win" if your_place == 1 or mode == "simulation"
 		else "lose" if your_place == state.rankings.size()
 		else "place")
+	if players.size() > 4: # to fit everyone on the screen
+		$HUD/End.position.y = 90
+		$HUD/End/Box/Places.add_theme_constant_override("v_separation", 6)
 	for i in state.rankings.size():
 		_add_place(i + 1, state.rankings[i])
 	create_tween().tween_property($HUD/Shade, "modulate:a", 0.7, 0.4)
@@ -738,7 +768,7 @@ func _add_place(place: int, id: String) -> void:
 	icon.texture = Seat.icon_for(id)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	icon.custom_minimum_size = Vector2(56, 56)
+	icon.custom_minimum_size = Vector2.ONE * (56 if players.size() <= 4 else 40)
 	var name_label := Label.new()
 	name_label.text = name_of(id)
 	var left_label := Label.new()
@@ -766,6 +796,14 @@ func _new_card(card: Dictionary, at: Vector2, size: float) -> CardView:
 func _arrange_hand(player: String, time := 0.35) -> void:
 	var hand: Array = _hands[player]
 	var seat: Seat = _seats[player]
+	if not seat.shows_cards:
+		for view: CardView in hand: # they wait here until they are played
+			view.stop()
+			view.hide()
+			view.position = seat.spot()
+			view.scale = Vector2.ONE * seat.spot_scale()
+			view.rotation = 0.0
+		return
 	for i in hand.size():
 		var side: float = i - (hand.size() - 1) / 2.0
 		var target := seat.hand.position + Vector2(side * seat.hand_spacing, 0)
@@ -776,6 +814,29 @@ func _arrange_hand(player: String, time := 0.35) -> void:
 		hand[i].move_to(target, size, side * 0.05, time)
 
 
+## On a phone or in a browser, the seats can move when the screen changes.
+func _follow_seats() -> void:
+	_place_buttons()
+	for player: String in _hands:
+		_arrange_hand(player)
+
+
+## The cards in the ring are as much larger as the ring is in match.tscn.
+func _pile_scale() -> float:
+	return PILE_SCALE * _ring.scale.x
+
+
+## Keeps the buttons clear of your cards.
+func _place_buttons() -> void:
+	var moved: Vector2 = $Table/Seats/You.spread()
+	if mode == "simulation":
+		# Above your deck. Only without room in between do they go along with it.
+		moved = Vector2(moved.x * (1.0 - Seat.room()), 0)
+	for button: Button in [$HUD/Skip, $HUD/Speed]:
+		button.position += moved - _buttons_moved
+	_buttons_moved = moved
+
+
 func _change_count(player: String, change: int) -> void:
 	_card_counts[player] += change
 	_update_count(player)
@@ -783,7 +844,7 @@ func _change_count(player: String, change: int) -> void:
 
 func _update_count(player: String) -> void:
 	var total: int = _card_counts[player]
-	_seats[player].show_count(total, maxi(total - _hands[player].size(), 0))
+	_seats[player].show_count(total, maxi(total - _hands[player].size(), 0), state.max_cards)
 
 
 func _set_house(house: String) -> void:
@@ -812,7 +873,7 @@ func _update_to_go() -> void:
 	$HUD/ToGo.text = (
 		"%d to go" % to_go if to_go > 0 else "Limit!" if to_go == 0 else "%d over" % -to_go)
 	if _mirrored >= 0:
-		$HUD/ToGo.text += "\nNext card is a %d" % _mirrored
+		$HUD/ToGo.text += "\nNext: %d" % _mirrored
 
 
 ## Makes the text smaller until it is no wider than this.

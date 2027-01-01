@@ -14,6 +14,7 @@ const SIZES: Array[Vector2i] = [
 const USUAL_SIZE := Vector2i(1440, 810) ## the same as in the project settings
 ## In percent. Below 100 the whole picture shrinks, above it text and buttons grow.
 const ZOOMS: Array[int] = [80, 90, 100, 110, 120]
+const USUAL_ZOOM := 80
 const TITLE_BAR := 32 ## roughly, so that a window's title bar stays on screen
 const MAX_FPS := 240 ## without VSync. More only makes the computer hot.
 
@@ -22,7 +23,7 @@ static var on_phone := _is_phone()
 static var fullscreen := false
 static var window_size := USUAL_SIZE
 static var vsync := true
-static var zoom := 100
+static var zoom := USUAL_ZOOM
 ## Stays in the tree when the scene changes, to listen for F11.
 static var node: DisplaySettings
 
@@ -47,7 +48,7 @@ static func _is_phone() -> bool:
 
 ## A phone is small, so it starts with the largest.
 static func usual_zoom() -> int:
-	return ZOOMS[-1] if on_phone else 100
+	return ZOOMS[-1] if on_phone else USUAL_ZOOM
 
 
 ## The sizes that fit on the screen the window is on.

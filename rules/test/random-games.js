@@ -6,7 +6,7 @@ import { applyAction, createGame, legalActions } from "../src/index.js";
 function randomGame(count, seed) {
     let pick = seed;
     let s = createGame({
-        players: ["a", "b", "c", "d"].slice(0, count),
+        players: [..."abcdefgh"].slice(0, count),
         seed,
     });
     let turns = 0;
@@ -24,6 +24,9 @@ function randomGame(count, seed) {
         assert.equal(new Set(all.map((c) => c.id)).size, 100);
         assert.equal(all.length, 100);
         if (s.phase === "play") assert.ok(s.sum < s.limit);
+        for (const p of s.players)
+            assert.ok(p.hand.length + p.deck.length <= s.maxCards);
+        assert.ok(s.leftover.length > 0, "the leftover deck ran out");
     }
     return { state: s, turns };
 }

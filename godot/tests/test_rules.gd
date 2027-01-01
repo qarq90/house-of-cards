@@ -20,7 +20,7 @@ func _init() -> void:
 
 func _replay(game: Dictionary) -> String:
 	var state := Rules.create_game({
-		"players": ["a", "b", "c", "d"].slice(0, int(game.count)),
+		"players": ["a", "b", "c", "d", "e", "f", "g", "h"].slice(0, int(game.count)),
 		"limit": int(game.limit),
 		"cards_per_player": int(game.cards),
 		"seed": int(game.seed),
@@ -67,7 +67,7 @@ func _describe(event: Dictionary) -> String:
 		"sum":
 			detail = "%dx%d=%d" % [event.sum, event.multiplier, event.mirrored]
 		"penalty":
-			detail = str(event.count)
+			detail = "%d%s" % [event.count, " full" if event.full else ""]
 		"drew":
 			detail = _ids(event.cards)
 		"finished":

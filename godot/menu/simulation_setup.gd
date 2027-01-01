@@ -44,5 +44,4 @@ func _update() -> void:
 	var enough := _picked.size() >= 2
 	$Start.disabled = not enough
 	$Prompt.text = "Who do you want to watch?" if enough else "Pick at least two bots"
-	$LimitPicker.player_count = maxi(_picked.size(), 2)
 	$Summary.text = "Limit %d" % $LimitPicker.limit_for(_picked.size()) if enough else ""

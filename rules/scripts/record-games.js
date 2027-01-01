@@ -9,6 +9,7 @@ const SETUPS = [
     [2, 21, 10], [2, 19, 15], [2, 10, 29], [2, 60, 5],
     [3, 23, 10], [3, 10, 19],
     [4, 31, 10], [4, 27, 7], [4, 10, 14], [4, 21, 2],
+    [5, 45, 9], [6, 59, 8], [7, 75, 7], [8, 89, 6],
 ];
 
 const ids = (cards) => cards.map((card) => card.id).join(",");
@@ -19,7 +20,7 @@ function describe(event) {
         : event.type === "shielded" ? (event.cancelled ?? "")
         : event.type === "swapped" ? ids([event.fromHand, event.fromDeck])
         : event.type === "sum" ? `${event.sum}x${event.multiplier}=${event.mirrored ?? -1}`
-        : event.type === "penalty" ? event.count
+        : event.type === "penalty" ? `${event.count}${event.full ? " full" : ""}`
         : event.type === "drew" ? ids(event.cards)
         : event.type === "finished" ? event.place
         : event.type === "gameOver" ? event.rankings.join(",")
@@ -43,11 +44,11 @@ function fingerprint(state, events) {
 const value = (action) => action.cardId ?? action.reshuffle;
 
 const games = [];
-for (let game = 0; game < 60; game++) {
+for (let game = 0; game < 70; game++) {
     const [count, limit, cards] = SETUPS[game % SETUPS.length];
     const seed = 4000000000 + game * 1234567;
     let state = createGame({
-        players: ["a", "b", "c", "d"].slice(0, count),
+        players: [..."abcdefgh"].slice(0, count),
         limit,
         cardsPerPlayer: cards,
         seed,

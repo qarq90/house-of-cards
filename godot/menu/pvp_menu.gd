@@ -32,6 +32,8 @@ var _joining := false
 
 func _ready() -> void:
 	Room.start(get_tree())
+	for i in Room.MAX_PLAYERS - 1:
+		$Lobby/Slots.add_child($Lobby/Slots/Slot1.duplicate())
 	var settings := ConfigFile.new()
 	settings.load(Sounds.settings_path)
 	_name = Room.clean(settings.get_value("pvp", "name", ""), Room.MAX_NAME)
@@ -161,6 +163,8 @@ func _update() -> void:
 		"setup":
 			$Go.text = "Create game"
 			$Setup/Size/State.text = "%d" % _size
+			$Setup/Limit/Help.text = "Usually %d for %d players, with %d cards each" % [
+				Rules.DEFAULT_LIMITS[_size], _size, Rules.DEFAULT_CARDS[_size]]
 			$Setup/Limit/State.text = "Usual" if _limit == 0 else str(_limit)
 		"lobby":
 			_update_lobby()
@@ -229,16 +233,12 @@ func _on_room_closed(reason: String) -> void:
 func _step_size(by: int) -> void:
 	Sounds.play("click")
 	_size = 2 + posmod(_size - 2 + by, Room.MAX_PLAYERS - 1)
-	if _limit < LimitPicker.LOWEST[_size]:
-		_limit = 0
 	_update()
 
 
-## Only limits that aren't too slow for a full game.
 func _step_limit(by: int) -> void:
 	Sounds.play("click")
-	var limits: Array = [0] + LimitPicker.LIMITS.filter(
-		func(limit: int) -> bool: return limit >= LimitPicker.LOWEST[_size])
+	var limits: Array = [0] + LimitPicker.LIMITS
 	_limit = limits[posmod(limits.find(_limit) + by, limits.size())]
 	_update()
 
@@ -250,13 +250,16 @@ func _update_lobby() -> void:
 	if not room.is_open():
 		return
 	var count := room.members.size()
-	var limit := room.limit if room.limit > 0 else Rules.DEFAULT_LIMITS[maxi(count, 2)] as int
-	$Prompt.text = "%s, limit %d" % [room.title, limit]
+	var playing := maxi(count, 2)
+	var limit := room.limit if room.limit > 0 else Rules.DEFAULT_LIMITS[playing] as int
+	$Prompt.text = "%s, limit %d, %d cards each" % [room.title, limit, Rules.DEFAULT_CARDS[playing]]
+	var narrow := room.size > 4 # two columns
+	$Lobby/Slots.columns = 2 if narrow else 1
 	for i in Room.MAX_PLAYERS:
-		var slot: MenuCard = $Lobby.get_child(i)
+		var slot: MenuCard = $Lobby/Slots.get_child(i)
 		var taken := i < count
 		slot.visible = i < room.size
-		slot.house = SLOT_HOUSES[i]
+		slot.house = SLOT_HOUSES[i % SLOT_HOUSES.size()]
 		slot.set_pressed_no_signal(taken)
 		slot.modulate.a = 1.0 if taken else 0.55
 		slot.get_node("Icon").visible = taken
@@ -267,6 +270,7 @@ func _update_lobby() -> void:
 		if i == 0:
 			notes.append("Host")
 		slot.get_node("State").text = ", ".join(notes)
+		_lay_out_slot(slot, narrow)
 	$Go.visible = room.is_host()
 	$Go.text = "Start match"
 	$Go.disabled = count < 2
@@ -275,3 +279,23 @@ func _update_lobby() -> void:
 		else "Waiting for %s to start" % room.members[0].name if not room.is_host()
 		else "Waiting for someone to join" if count < 2
 		else "Ready when you are")
+
+
+## In two columns there is no room for the notes next to the name, so they go
+## under it.
+func _lay_out_slot(slot: MenuCard, narrow: bool) -> void:
+	slot.custom_minimum_size.x = 494 if narrow else 1000
+	var icon: TextureRect = slot.get_node("Icon")
+	var title: Label = slot.get_node("Title")
+	var state: Label = slot.get_node("State")
+	var under := narrow and state.text != ""
+	icon.position.x = 70 if narrow else 110
+	title.offset_left = 154 if narrow else 200
+	title.offset_right = -60 if narrow else 0
+	title.offset_bottom = -32 if under else 0
+	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	state.offset_left = 154 if narrow else 0
+	state.offset_top = 48 if narrow else 0
+	state.offset_right = -60 if narrow else -100
+	state.offset_bottom = -8 if narrow else 0
+	state.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if narrow else HORIZONTAL_ALIGNMENT_RIGHT

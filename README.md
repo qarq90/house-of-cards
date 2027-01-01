@@ -1,6 +1,6 @@
 # House of Cards
 
-A fast card game for two to four players. Get rid of all your cards before
+A fast card game for two to four players, or up to eight on a network. Get rid of all your cards before
 everyone else does, without pushing the sum over the limit. Special cards are
 there to ruin somebody's evening.
 
@@ -14,12 +14,12 @@ there to ruin somebody's evening.
 | **iPhone, iPad** or any browser | [houseofcards.vercel.app](https://houseofcards.vercel.app/) | On an iPhone, open it in Safari and tap Share, then Add to Home Screen. No PvP. |
 | **Android** 7 or newer | [House of Cards.apk](<downloads/House of Cards.apk>) | Open it on your phone, and allow installing apps from there when Android asks. |
 
-The latest version is 1.4. [What changed](docs/changelog.md)
+The latest version is 1.5. [What changed](docs/changelog.md)
 
 There are four ways to play:
 
 - **PvE:** you against one, two or three bots.
-- **PvP:** two to four people on the same network, each on their own device.
+- **PvP:** two to eight people on the same network, each on their own device.
   Phones and computers can play together, if they have the same version.
 - **Simulation:** sit back and watch the bots play each other.
 - **Learn by playing:** a guided first match that explains each card when you
@@ -27,12 +27,14 @@ There are four ways to play:
 
 ## The rules in one minute
 
-You have ten cards: two in your hand, the rest face down in your deck. On your
+You have ten cards (fewer with five players or more): two in your hand, the rest
+face down in your deck. On your
 turn you play one, and draw back up to two. Numbers are added to the sum on the
 table.
 
 - **Hit the limit exactly** and everyone else picks up two cards.
 - **Go over it** and you pick up as many cards as the number you played.
+- **Nobody holds more than twice the cards they started with,** so 20 with four players.
 - **Run out of cards** and you're out, which is the point. First one out wins.
 
 | Special | What it does |

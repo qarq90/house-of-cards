@@ -306,10 +306,9 @@ offset_top = 50.0
 offset_right = 0.0
 offset_bottom = -12.0
 theme_override_font_sizes/font_size = 20
-text = "The usual one is 21, 23 or 31 for 2, 3 or 4 players"
+text = ""
 horizontal_alignment = 0
 vertical_alignment = 1
-metadata/large_text = "21, 23 or 31 for 2, 3 or 4 players"
 
 [node name="State" type="Label" parent="Setup/Limit"]
 layout_mode = 1
@@ -334,7 +333,12 @@ offset_right = 1460.0
 offset_bottom = 846.0
 theme_override_constants/separation = 12
 
-[node name="Slot1" type="Button" parent="Lobby"]
+[node name="Slots" type="GridContainer" parent="Lobby"]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 12
+
+[node name="Slot1" type="Button" parent="Lobby/Slots"]
 custom_minimum_size = Vector2(1000, 92)
 layout_mode = 2
 script = ExtResource("card")
@@ -344,7 +348,7 @@ focus_mode = 0
 mouse_filter = 2
 toggle_mode = true
 
-[node name="Icon" type="TextureRect" parent="Lobby/Slot1"]
+[node name="Icon" type="TextureRect" parent="Lobby/Slots/Slot1"]
 layout_mode = 0
 offset_left = 110.0
 offset_top = 14.0
@@ -355,7 +359,7 @@ texture = ExtResource("you")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Title" type="Label" parent="Lobby/Slot1"]
+[node name="Title" type="Label" parent="Lobby/Slots/Slot1"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -369,154 +373,7 @@ text = ""
 horizontal_alignment = 0
 vertical_alignment = 1
 
-[node name="State" type="Label" parent="Lobby/Slot1"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = -100.0
-offset_bottom = 0.0
-theme_override_font_sizes/font_size = 23
-text = ""
-horizontal_alignment = 2
-vertical_alignment = 1
-
-[node name="Slot2" type="Button" parent="Lobby"]
-custom_minimum_size = Vector2(1000, 92)
-layout_mode = 2
-script = ExtResource("card")
-house = "gryffindor"
-disabled = true
-focus_mode = 0
-mouse_filter = 2
-toggle_mode = true
-
-[node name="Icon" type="TextureRect" parent="Lobby/Slot2"]
-layout_mode = 0
-offset_left = 110.0
-offset_top = 14.0
-offset_right = 174.0
-offset_bottom = 78.0
-mouse_filter = 2
-texture = ExtResource("you")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Title" type="Label" parent="Lobby/Slot2"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 200.0
-offset_top = 0.0
-offset_right = 0.0
-offset_bottom = 0.0
-theme_override_font_sizes/font_size = 30
-text = ""
-horizontal_alignment = 0
-vertical_alignment = 1
-
-[node name="State" type="Label" parent="Lobby/Slot2"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = -100.0
-offset_bottom = 0.0
-theme_override_font_sizes/font_size = 23
-text = ""
-horizontal_alignment = 2
-vertical_alignment = 1
-
-[node name="Slot3" type="Button" parent="Lobby"]
-custom_minimum_size = Vector2(1000, 92)
-layout_mode = 2
-script = ExtResource("card")
-house = "gryffindor"
-disabled = true
-focus_mode = 0
-mouse_filter = 2
-toggle_mode = true
-
-[node name="Icon" type="TextureRect" parent="Lobby/Slot3"]
-layout_mode = 0
-offset_left = 110.0
-offset_top = 14.0
-offset_right = 174.0
-offset_bottom = 78.0
-mouse_filter = 2
-texture = ExtResource("you")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Title" type="Label" parent="Lobby/Slot3"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 200.0
-offset_top = 0.0
-offset_right = 0.0
-offset_bottom = 0.0
-theme_override_font_sizes/font_size = 30
-text = ""
-horizontal_alignment = 0
-vertical_alignment = 1
-
-[node name="State" type="Label" parent="Lobby/Slot3"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 0.0
-offset_top = 0.0
-offset_right = -100.0
-offset_bottom = 0.0
-theme_override_font_sizes/font_size = 23
-text = ""
-horizontal_alignment = 2
-vertical_alignment = 1
-
-[node name="Slot4" type="Button" parent="Lobby"]
-custom_minimum_size = Vector2(1000, 92)
-layout_mode = 2
-script = ExtResource("card")
-house = "gryffindor"
-disabled = true
-focus_mode = 0
-mouse_filter = 2
-toggle_mode = true
-
-[node name="Icon" type="TextureRect" parent="Lobby/Slot4"]
-layout_mode = 0
-offset_left = 110.0
-offset_top = 14.0
-offset_right = 174.0
-offset_bottom = 78.0
-mouse_filter = 2
-texture = ExtResource("you")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Title" type="Label" parent="Lobby/Slot4"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 200.0
-offset_top = 0.0
-offset_right = 0.0
-offset_bottom = 0.0
-theme_override_font_sizes/font_size = 30
-text = ""
-horizontal_alignment = 0
-vertical_alignment = 1
-
-[node name="State" type="Label" parent="Lobby/Slot4"]
+[node name="State" type="Label" parent="Lobby/Slots/Slot1"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
