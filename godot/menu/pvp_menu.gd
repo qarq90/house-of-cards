@@ -145,7 +145,7 @@ func _go() -> void:
 			if Room.node.host(_name, title, _size, _limit):
 				open("lobby")
 			else:
-				$Prompt.text = "Could not set up a game on this computer"
+				$Prompt.text = "Could not set up a game on this device"
 		"lobby":
 			Room.node.start_match()
 

@@ -10,6 +10,8 @@ func _init() -> void:
 
 func _run() -> void:
 	Sounds.settings_path = "user://table_picture.cfg"
+	DisplaySettings.start(self) # for the usual zoom
+	await process_frame
 	seed(11)
 	Match.mode = "pve"
 	Match.players = ["you", "hedwig", "crookshanks"]
@@ -24,8 +26,8 @@ func _run() -> void:
 	await create_timer(1.0).timeout
 	var view: CardView = game._hands["you"][0]
 	var event := InputEventMouseMotion.new()
-	event.position = view.position
-	event.global_position = view.position
+	event.position = view.position + root.canvas_transform.origin
+	event.global_position = event.position
 	root.push_input(event, true)
 	await create_timer(0.5).timeout
 	await RenderingServer.frame_post_draw

@@ -2,7 +2,18 @@
 
 ## Godot game
 
-Versions 1.5 and 1.6 were made on 1 January 2027, and the others on 31 December 2026.
+Versions 1.5 to 1.7 were made on 1 January 2027, and the others on 31 December 2026.
+
+### 1.7
+
+- Windows, Android, iPhone and the browser now look the same: the same font, and the same
+  table at 80% zoom. Phones keep larger text and buttons. Their zoom goes from 80% to 100%.
+- In PvP, nobody is thrown out anymore when their device is silent for a few seconds, as
+  when a phone loads a match or shows another app. It now takes about 20 seconds.
+- On Windows, the game fills screens that are not 16:9, without black bars.
+- Names of ten letters fit in the row at the top, the sound settings no longer overlap on
+  phones, and the rules page has a new picture of the table.
+- Can play PvP with 1.5 and 1.6.
 
 ### 1.6
 

@@ -11,15 +11,14 @@ const SCROLL_STEP := 180.0
 const BAR := 100.0 ## the height of the bar in the scene
 const TEXT_WIDTH := 1240.0 ## longer lines are hard to read
 const TITLE_FONT := preload("res://assets/fonts/harry_p.ttf")
-## What the numbers on the picture of the table point at, in the match's own
-## coordinates.
+## What the numbers on the picture of the table point at, if it were 1920 x 1080.
 const TABLE := [
-	[Vector2(960, 330), "The limit ring. It fills up as cards are played, in their house colours. Watch it closely."],
-	[Vector2(1560, 390), "The sum, the limit, and how much room is left before things go wrong."],
-	[Vector2(1100, 780), "Your hand. Two cards, one choice."],
-	[Vector2(1308, 845), "Your deck, face down. You draw from it after each turn, so no peeking."],
-	[Vector2(1370, 55), "The competition. They light up when it's their turn."],
-	[Vector2(350, 480), "The leftover pile. When you have to pick up cards, they come from here."],
+	[Vector2(960, 324), "The limit ring. It fills up as cards are played, in their house colours. Watch it closely."],
+	[Vector2(1347, 393), "The sum, the limit, and how much room is left before things go wrong."],
+	[Vector2(1073, 787), "Your hand. Two cards, one choice."],
+	[Vector2(1413, 816), "Your deck, face down. You draw from it after each turn, so no peeking."],
+	[Vector2(1480, 49), "The competition. They light up when it's their turn."],
+	[Vector2(564, 396), "The leftover pile. When you have to pick up cards, they come from here."],
 ]
 
 ## Not the house that the card below has, so that two of the same look different.
@@ -391,7 +390,7 @@ func _build() -> void:
 		["trevor", "In no hurry. Plays whatever he has held the longest, unless his new number is a lot higher. Never bothers to reshuffle."]].map(func(bot: Array) -> Control: return _bot(bot[0], bot[1])), 4)
 
 	_heading("Ways to play", "gryffindor")
-	var where := " You need the Windows or Android version for this." if DisplaySettings.in_browser else ""
+	var where := " You need the Windows, Android or iPhone version for this." if DisplaySettings.in_browser else ""
 	_columns([
 		_titled("PvP", "gryffindor", "Two to eight people on the same network, each on their own device. One sets up a game, and the others find it in the list and join. If someone leaves halfway, a bot takes over their cards." + where),
 		_titled("PvE", "ravenclaw", "Just you against one, two or three bots. Once you're out, you can skip ahead to the results."),

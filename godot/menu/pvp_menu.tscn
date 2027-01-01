@@ -176,7 +176,7 @@ mouse_filter = 2
 theme_override_font_sizes/font_size = 24
 text = "Nobody is playing yet. Set up a game, and it shows up here for everyone else.
 
-Can't see a friend's game? Check that you are both on the same network, and that Windows Firewall lets House of Cards through on the computer that set it up."
+Can't see a friend's game? Check that you are both on the same network, and that Windows Firewall lets House of Cards through on the computer that set it up. On an iPhone, Local Network has to be on for House of Cards in the Settings app."
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3

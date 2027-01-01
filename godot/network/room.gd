@@ -17,6 +17,9 @@ const MAX_PLAYERS := 8
 const MAX_NAME := 12
 const MAX_TITLE := 24
 const CONNECT_SECONDS := 6.0
+## How long someone can be silent, in milliseconds. A phone that loads a match or
+## shows another app for a moment is too, and the host plays for them meanwhile.
+const SILENCE := 20000
 
 static var node: Room
 
@@ -137,11 +140,11 @@ func _close(reason: String) -> void:
 	closed.emit(reason)
 
 
-## Notices within seconds when a computer disappears without saying goodbye.
+## Notices when a device disappears without saying goodbye.
 func _set_timeout(peer: int) -> void:
 	var connection: ENetPacketPeer = multiplayer.multiplayer_peer.get_peer(peer)
 	if connection:
-		connection.set_timeout(32, 3000, 8000)
+		connection.set_timeout(32, SILENCE, SILENCE)
 
 
 func _on_peer_left(peer: int) -> void:

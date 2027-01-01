@@ -13,6 +13,7 @@ const SIZES: Array[Vector2i] = [
 	Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(3200, 1800)]
 const USUAL_SIZE := Vector2i(1440, 810) ## the same as in the project settings
 ## In percent. Below 100 the whole picture shrinks, above it text and buttons grow.
+## On a phone they always have their largest size, so there it stops at 100.
 const ZOOMS: Array[int] = [80, 90, 100, 110, 120]
 const USUAL_ZOOM := 80
 const TITLE_BAR := 32 ## roughly, so that a window's title bar stays on screen
@@ -46,9 +47,8 @@ static func _is_phone() -> bool:
 		or (OS.has_feature("web_macos") and DisplayServer.is_touchscreen_available()))
 
 
-## A phone is small, so it starts with the largest.
-static func usual_zoom() -> int:
-	return ZOOMS[-1] if on_phone else USUAL_ZOOM
+static func zooms() -> Array[int]:
+	return ZOOMS.filter(func(percent: int) -> bool: return percent <= 100 or not on_phone)
 
 
 ## The sizes that fit on the screen the window is on.
@@ -66,9 +66,9 @@ static func load_settings() -> void:
 	var width := int(settings.get_value("display", "window_width", USUAL_SIZE.x))
 	var found := SIZES.filter(func(size: Vector2i) -> bool: return size.x == width)
 	window_size = USUAL_SIZE if found.is_empty() else found[0]
-	zoom = int(settings.get_value("display", "zoom", usual_zoom()))
-	if zoom not in ZOOMS:
-		zoom = usual_zoom()
+	zoom = int(settings.get_value("display", "zoom", USUAL_ZOOM))
+	if zoom not in zooms():
+		zoom = USUAL_ZOOM
 
 
 func _ready() -> void:

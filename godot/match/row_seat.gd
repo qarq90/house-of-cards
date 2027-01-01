@@ -9,7 +9,7 @@ const ROW_END := 238.0 ## the ring starts below this
 const LARGEST_HEIGHT := 340.0
 const SIZE := 0.8 ## of the height there is
 const WIDEST_GAP := 56.0
-const NAME_SIZE := 25 ## the same for everyone: ten letters fit
+const NAME_SIZE := 22 ## the same for everyone: ten letters fit
 
 var _cell := Rect2()
 var _larger := 1.0
@@ -38,8 +38,8 @@ func place(index: int, count: int) -> void:
 
 
 func _place_line(label: Label, top: float, height: float) -> void:
-	label.position = _cell.position + Vector2(8, top) * _larger
-	label.size = Vector2(BOX.x - 16, height) * _larger
+	label.position = _cell.position + Vector2(3, top) * _larger
+	label.size = Vector2(BOX.x - 6, height) * _larger
 
 
 func show_name(display_name: String) -> void:

@@ -1,9 +1,10 @@
 class_name ScreenLayout
 extends Node
 ## Fits the game to the screen and applies the zoom of DisplaySettings. Every
-## scene is drawn for 1920 x 1080. On a phone, and below 100%, that area is in the
-## middle with more room around it. Above 100% it stays the same size, and small
-## text and the buttons grow instead, up to what fits.
+## scene is drawn for 1920 x 1080. On a screen with another shape, and below 100%,
+## that area is in the middle with more room around it. Above 100% it stays the same
+## size, and small text and the buttons grow instead, up to what fits. A phone is
+## small, so there they always have their largest size.
 ##
 ## Scenes say what should happen to a control:
 ## - group "edge_fill": covers the whole screen, not just the middle
@@ -27,8 +28,6 @@ var _large := 0.0 # 0 for the usual size, 1 for the largest
 
 static func start(tree: SceneTree) -> ScreenLayout:
 	var layout := ScreenLayout.new()
-	if DisplaySettings.on_phone or DisplaySettings.in_browser:
-		tree.root.content_scale_aspect = Window.CONTENT_SCALE_ASPECT_EXPAND
 	tree.root.size_changed.connect(layout._fit_screen.bind(tree.root))
 	tree.node_added.connect(layout._set_up)
 	tree.root.add_child.call_deferred(layout)
@@ -39,6 +38,8 @@ static func start(tree: SceneTree) -> ScreenLayout:
 func apply_zoom(window: Window) -> void:
 	var largest := float(DisplaySettings.ZOOMS[-1])
 	_large = clampf((DisplaySettings.zoom - 100) / (largest - 100), 0.0, 1.0)
+	if DisplaySettings.on_phone:
+		_large = 1.0
 	window.content_scale_factor = minf(DisplaySettings.zoom / 100.0, 1.0)
 	_measure(window)
 	_for_all(window, _set_up)

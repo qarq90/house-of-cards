@@ -75,7 +75,7 @@ This creates the Android app. It also needs the Android SDK and Java, set under
 Editor Settings > Export > Android. An update only installs over the old app if
 it is signed with the same keystore, and has a higher `version/code` in
 `export_presets.cfg`. `DisplaySettings.on_phone` is where the game differs, and
-it starts with the largest zoom, which `screen_layout.gd` applies.
+text and buttons always have their largest size, which `screen_layout.gd` applies.
 
 ```
 mkdir -p build/web

@@ -78,6 +78,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete ios-test --yes --cleanup-tag || true
-          gh release create ios-test "$RUNNER_TEMP/ipa/HouseOfCards.ipa" --prerelease \
-            --target "$GITHUB_SHA" --title "House of Cards for iPhone (test)" \
-            --notes "Not signed, and not tested on a real iPhone yet. Install it with Sideloadly or AltStore."
+          version="$(sed -n 's/^application\/short_version="\(.*\)"/\1/p' export_presets.cfg)"
+          gh release create ios-test "$RUNNER_TEMP/ipa/HouseOfCards.ipa" \
+            --target "$GITHUB_SHA" --title "House of Cards $version for iPhone and iPad" \
+            --notes "Not signed: install it with Sideloadly or AltStore. The steps are in docs/iphone.md."

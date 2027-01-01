@@ -1,6 +1,6 @@
 # The rules
 
-These are the rules of version 1.5. The game explains them too, with pictures,
+These are the rules of version 1.7. The game explains them too, with pictures,
 under **How to**.
 
 ## The goal

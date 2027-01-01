@@ -404,7 +404,7 @@ func _check_zoom(page: SettingsPage) -> void:
 	var row: ChoiceCard = page.get_node("Display/Zoom")
 	var usual := DisplaySettings.zoom
 	var before := _look_of(current_scene)
-	for i in DisplaySettings.ZOOMS.size():
+	for i in DisplaySettings.zooms().size():
 		await _click(_center(row))
 		await process_frame
 		await _shot("zoom_%d" % DisplaySettings.zoom)

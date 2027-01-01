@@ -79,7 +79,7 @@ func _step_window_size(by: int) -> void:
 
 
 func _step_zoom(by: int) -> void:
-	var zooms := DisplaySettings.ZOOMS
+	var zooms := DisplaySettings.zooms()
 	var index := zooms.find(DisplaySettings.zoom)
 	DisplaySettings.node.set_zoom(zooms[posmod(index + by, zooms.size())])
 
@@ -87,7 +87,7 @@ func _step_zoom(by: int) -> void:
 func _reset() -> void:
 	if $Display.visible:
 		Sounds.play("click")
-		DisplaySettings.node.set_zoom(DisplaySettings.usual_zoom())
+		DisplaySettings.node.set_zoom(DisplaySettings.USUAL_ZOOM)
 		if DisplaySettings.on_phone:
 			return
 		DisplaySettings.node.set_fullscreen(false)

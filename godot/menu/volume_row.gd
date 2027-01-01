@@ -40,7 +40,7 @@ func _ready() -> void:
 func refresh() -> void:
 	set_value_no_signal(Sounds.volume(group))
 	$Percent.text = "%d%%" % value
-	$Help.text = get_meta("large_help", help) if DisplaySettings.zoom > 100 else help
+	$Help.text = get_meta("large_help", help) if DisplaySettings.zoom > 100 or DisplaySettings.on_phone else help
 	queue_redraw()
 
 
